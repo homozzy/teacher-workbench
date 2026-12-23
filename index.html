@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#0c1511">
 <meta name="description" content="教学工作台：面向高中教师的本地存储工作台，含课堂可视化、课表、教学进度、教案、互动课件模板、作业、成绩与试卷分析、学生档案、考勤、座位、值日、谈话家访。">
 <title>教学工作台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315221c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%238fd3b3' stroke-opacity='.4'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%23c8f26a' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'%3E%E6%95%99%3C/text%3E%3C/svg%3E">
 <style id="tw-css">
 /* tokens.css */
 /* ============================================================
@@ -1855,6 +1856,8 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb{background-color:#d5cdc0}
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover{background-color:#3d3d4b}
 html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background-color:#bdb3a3}
 :where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+/* 路由切换后键盘焦点落在主内容区（tabindex=-1），不画整块外框 */
+#view:focus{outline:none}
 html[data-theme="dark"] .sidebar{box-shadow:1px 0 0 rgba(0,0,0,.3)}
 
 .brand{padding:4px 6px 15px}
@@ -3511,7 +3514,7 @@ html[data-theme="light"] .storage-card.stale b{color:var(--amber)}
 
 </style>
 <script>
-(function(){ try{ var t=localStorage.getItem('tw_theme_v1')==='light'?'light':'dark'; document.documentElement.setAttribute('data-theme',t); }catch(e){} })();
+(function(){ try{ var t=localStorage.getItem('tw_theme_v1')==='light'?'light':'dark'; document.documentElement.setAttribute('data-theme',t); var tm=document.querySelector('meta[name="theme-color"]'); if(tm) tm.setAttribute('content', t==='light'?'#f4f1e8':'#0c1511'); }catch(e){} })();
 </script>
 </head>
 <body>
@@ -3526,7 +3529,7 @@ html[data-theme="light"] .storage-card.stale b{color:var(--amber)}
 <button id="nav-toggle" class="nav-toggle" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false"><span class="nt-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
 <div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
 <div id="modal-root"></div>
-<div id="toast-root" class="toast-wrap"></div>
+<div id="toast-root" class="toast-wrap" role="status" aria-live="polite"></div>
 <div id="float-root"></div>
 <script>
 (function(){
@@ -3747,7 +3750,7 @@ function openModal(opt){
   const root = $('#modal-root');
   const wrap = document.createElement('div');
   wrap.className = 'overlay';
-  wrap.innerHTML = '<div class="modal '+(opt.size||'')+'"><div class="modal-head"><h3>'+esc(opt.title||'')+'</h3><button class="modal-close" data-close>×</button></div><div class="modal-body">'+(opt.body||'')+'</div>'+ (opt.footer===false ? '' : '<div class="modal-foot">'+(opt.footer||'')+'</div>') +'</div>';
+  wrap.innerHTML = '<div class="modal '+(opt.size||'')+'" role="dialog" aria-modal="true" aria-label="'+esc(opt.ariaLabel || opt.title || '对话框')+'"><div class="modal-head"><h3>'+esc(opt.title||'')+'</h3><button type="button" class="modal-close" data-close aria-label="关闭">×</button></div><div class="modal-body">'+(opt.body||'')+'</div>'+ (opt.footer===false ? '' : '<div class="modal-foot">'+(opt.footer||'')+'</div>') +'</div>';
   root.appendChild(wrap);
   const prevFocus = document.activeElement;
   const ctrl = {el:wrap, close:function(){ wrap.remove(); modalStack = modalStack.filter(x=>x!==ctrl); if(opt.onClose) opt.onClose(); if(prevFocus && prevFocus.isConnected && typeof prevFocus.focus === 'function'){ try{ prevFocus.focus({preventScroll:true}); }catch(e){} } }};
@@ -3895,6 +3898,10 @@ const NAV = [
   {group:'智能助手', items:[{id:'assistant', name:'AI 助手', icon:'chat'}]}
 ];
 const ROUTE_TITLES = {home:'课堂', schedule:'课表', progress:'教学进度', plans:'教案时间表', templates:'互动课件馆', homework:'作业', grading:'作业批改', mistakes:'错题集', grades:'成绩录入', analysis:'试卷分析', whiteboard:'教学白板', qbank:'题库图谱', papergen:'组卷导出', students:'学生名单', attendance:'考勤', seating:'座位表', duty:'值日表', talks:'谈话家访', comments:'课堂点评', bigscreen:'班级大屏', knowledge:'知识库', assistant:'AI 助手', settings:'数据与设置'};
+/* 输入方式：键盘触发的路由切换把焦点送到主内容区，避免侧栏/按钮重建后焦点掉回 body */
+let lastInputWasKeyboard = false;
+window.addEventListener('keydown', e=>{ if(e.key==='Tab' || e.key==='Enter' || e.key===' ' || e.key==='Spacebar') lastInputWasKeyboard = true; }, true);
+window.addEventListener('pointerdown', ()=>{ lastInputWasKeyboard = false; }, true);
 function navGroupOf(route){ const g = NAV.find(x=>x.items.some(it=>it.id===route)); return g ? g.group : null; }
 function go(route){
   if(!ROUTE_TITLES[route]) return;
@@ -3909,7 +3916,8 @@ function go(route){
       return;
     }
   }
-  UI.route = route; const ng = navGroupOf(route); if(ng && UI.navOpen){ NAV.forEach(g=>{ if(g.items.length > 1) UI.navOpen[g.group] = (g.group === ng); }); } renderApp(); const v = $('#view'); if(v){ v.scrollTop = 0; try{ if(v.animate && !UI.__kbNav && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ v.animate([{opacity:0, transform:'translateY(6px)'},{opacity:1, transform:'translateY(0)'}], {duration:200, easing:'cubic-bezier(.23,1,.32,1)'}); } }catch(e){} }
+  const fromKb = lastInputWasKeyboard;
+  UI.route = route; const ng = navGroupOf(route); if(ng && UI.navOpen){ NAV.forEach(g=>{ if(g.items.length > 1) UI.navOpen[g.group] = (g.group === ng); }); } renderApp(); const v = $('#view'); if(v){ v.scrollTop = 0; if(fromKb){ try{ v.focus({preventScroll:true}); }catch(e){} } try{ if(v.animate && !UI.__kbNav && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ v.animate([{opacity:0, transform:'translateY(6px)'},{opacity:1, transform:'translateY(0)'}], {duration:200, easing:'cubic-bezier(.23,1,.32,1)'}); } }catch(e){} }
 }
 function teacherInitial(){ const nm = String(DB.meta.teacherName || '老师').trim(); return (nm || '老').slice(0, 1); }
 function openTeacherProfileDlg(){
@@ -3965,6 +3973,8 @@ function syncThemeUI(t){
   const thBtn = document.getElementById('theme-toggle');
   if(thBtn) thBtn.innerHTML = cur==='light' ? icon('moon')+'切换到深色模式' : icon('sun')+'切换到浅色模式';
   document.querySelectorAll('#set-theme-seg button').forEach(b=>{ const on = b.dataset.theme === cur; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const tm = document.querySelector('meta[name="theme-color"]');
+  if(tm) tm.setAttribute('content', cur==='light' ? '#f4f1e8' : '#0c1511');
 }
 function setTheme(t, silent){
   const prev = document.documentElement.getAttribute('data-theme') || currentTheme();
@@ -3985,7 +3995,7 @@ function renderSidebar(){
     let badge = it.badge || '';
     if(it.id==='students') badge = String(nStu);
     if(it.id==='qbank') badge = String((DB.qbank||[]).length);
-    return '<div class="nav-item '+(UI.route===it.id?'active':'')+'" data-go="'+it.id+'">'+icon(it.icon)+'<span>'+it.name+'</span>'+(badge?'<span class="nav-badge">'+badge+'</span>':'')+'</div>';
+    return '<div class="nav-item '+(UI.route===it.id?'active':'')+'" data-go="'+it.id+'" role="button" tabindex="0" data-kb-click'+(UI.route===it.id?' aria-current="page"':'')+'>'+icon(it.icon)+'<span>'+it.name+'</span>'+(badge?'<span class="nav-badge">'+badge+'</span>':'')+'</div>';
   };
   const navHtml = NAV.map(g=>{
     if(g.items.length === 1) return itemHTML(g.items[0]);
@@ -4006,7 +4016,7 @@ function renderSidebar(){
     <div class="nav" id="nav">${navHtml}</div>
     ${recentHtml}
     <div class="side-foot">
-      <div class="nav-item side-settings ${UI.route==='settings'?'active':''}" data-go="settings">${icon('gear')}<span>数据与设置</span></div>
+      <div class="nav-item side-settings ${UI.route==='settings'?'active':''}" data-go="settings" role="button" tabindex="0" data-kb-click${UI.route==='settings'?' aria-current="page"':''}>${icon('gear')}<span>数据与设置</span></div>
       <div class="storage-card${(lastB===null || lastB > 7) ? ' stale' : ''}" id="storage-card" title="点击进入数据与设置（备份 / 恢复）">
         <div style="display:flex;justify-content:space-between"><span>本地存储 ${(used/1024).toFixed(0)} KB</span><b>${lastB===null?'尚未备份':(lastB===0?'今日已备份':lastB+' 天前备份')}</b></div>
         <div class="storage-bar"><i style="width:${usedPct}%"></i></div>
@@ -4151,7 +4161,14 @@ window.addEventListener('keydown', e=>{
   if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')){
     e.preventDefault(); const inp = $('#global-search'); if(inp){ inp.focus(); inp.select(); } return;
   }
-  if(e.key==='Escape' && modalStack.length){ modalStack[modalStack.length-1].close(); }
+  if(e.key==='Escape' && modalStack.length){ modalStack[modalStack.length-1].close(); return; }
+  // 让原本只能点击的元素支持键盘 Enter / 空格（保持原有 click 逻辑，不重复实现）
+  if(!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'Enter' || e.key === ' ')){
+    const t = e.target;
+    if(t && t.matches && t.matches('[data-kb-click]') && !t.closest('input,textarea,select')){
+      e.preventDefault(); t.click();
+    }
+  }
 });
 let resizeTimer = null;
 window.addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer = setTimeout(()=>{ if(window.onViewResize) window.onViewResize(); }, 100); });
@@ -4373,7 +4390,7 @@ function buildPlans(cls, students, rng, today, ci){
 function showWelcome(){
   const root = $('#modal-root');
   openModal({
-    title:'', size:'', dismissible:false, footer:false, autofocus:false,
+    title:'', ariaLabel:'欢迎使用教学工作台', size:'', dismissible:false, footer:false, autofocus:false,
     body:`<div class="welcome">
       <div class="w-logo">教</div>
       <h2>教学工作台</h2>
@@ -5954,7 +5971,7 @@ Views.templates = function(view){
       ${recent.length ? '<div style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="muted small">最近使用：</span>'+recent.map(t=>'<button class="chip green" data-open="'+t.id+'" style="cursor:pointer;border:none;height:25px">'+esc(t.name)+'</button>').join('')+'</div>' : ''}
     </div>
     <div class="tpl-grid" id="tpl-grid">
-      ${filtered.map(t=>{ const sm = SUBMAP[t.subject]; return `<div class="tpl-card" data-open="${t.id}">
+      ${filtered.map(t=>{ const sm = SUBMAP[t.subject]; return `<div class="tpl-card" data-open="${t.id}" role="button" tabindex="0" data-kb-click aria-label="打开互动课件：${esc(t.name)}">
         <div class="tc-head"><div class="tpl-ico" style="background:${sm.bg};color:${sm.c}">${sm.s}</div><div style="min-width:0"><div class="tc-name">${esc(t.name)}</div><div class="tc-chap">${esc(t.chapter)}</div></div></div>
         <div class="tc-desc">${esc(t.desc)}</div>
         <div class="tc-foot"><div class="tc-vers">${t.versions ? t.versions.map(v=>'<span>'+v+'</span>').join('') : '<span>'+esc(t.subject)+' · 通用</span>'}</div><div class="tc-engine">${ENGINE_INFO[t.engine].name} →</div></div>
@@ -5978,6 +5995,7 @@ function openPlayer(id){
   const sm = SUBMAP[tpl.subject];
   const overlay = document.createElement('div');
   overlay.className = 'player-overlay';
+  overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true'); overlay.setAttribute('aria-label','互动课件：'+tpl.name);
   overlay.innerHTML = `<div class="player">
     <div class="player-head">
       <div class="ph-ico" style="background:${sm.bg};color:${sm.c}">${sm.s}</div>
@@ -5991,12 +6009,23 @@ function openPlayer(id){
     <div class="player-foot"><span>💡 ${esc(tpl.data.tip || '课堂投屏可直接操作，支持鼠标点击与拖拽。')}</span></div>
   </div>`;
   document.body.appendChild(overlay);
+  const prevFocus = document.activeElement;
   const body = overlay.querySelector('#pl-body');
-  const close = ()=>{ overlay.remove(); document.removeEventListener('keydown', keyFn); if(document.fullscreenElement===overlay && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); };
-  const keyFn = e=>{ if(e.key==='Escape' && !modalStack.length) close(); };
+  const close = ()=>{ overlay.remove(); document.removeEventListener('keydown', keyFn); if(prevFocus && prevFocus.isConnected && prevFocus.focus) prevFocus.focus({preventScroll:true}); if(document.fullscreenElement===overlay && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); };
+  const focusables = ()=>[...overlay.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>!el.disabled && el.getClientRects().length);
+  const keyFn = e=>{
+    if(e.key==='Escape' && !modalStack.length){ close(); return; }
+    if(e.key==='Tab'){
+      const f = focusables(); if(!f.length) return;
+      const first = f[0], last = f[f.length-1];
+      if(e.shiftKey && (document.activeElement===first || !overlay.contains(document.activeElement))){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && (document.activeElement===last || !overlay.contains(document.activeElement))){ e.preventDefault(); first.focus(); }
+    }
+  };
+  document.addEventListener('keydown', keyFn);
   overlay.querySelector('#pl-close').onclick = close;
   overlay.addEventListener('mousedown', e=>{ if(e.target===overlay) close(); });
-  document.addEventListener('keydown', keyFn);
+  const plClose = overlay.querySelector('#pl-close'); if(plClose) plClose.focus({preventScroll:true});
   overlay.querySelector('#pl-full').onclick = ()=>{ if(document.fullscreenElement){ document.exitFullscreen(); } else if(overlay.requestFullscreen){ overlay.requestFullscreen().catch(()=>toast('当前浏览器不允许全屏','warn')); } };
   renderEngine(tpl, body);
 }
@@ -6703,7 +6732,7 @@ Views.plans = function(view){
     <div class="timeline" id="plan-timeline">
       ${list.length ? list.map(p=>{
         const c = classById(p.classId) || {name:'—'}; const wi = weekdayIdx(p.date); const isToday = p.date === today;
-        return `<div class="timeline-row tl-item ${p.status>0?'done':''} ${isToday?'today':''}" data-edit="${p.id}" style="display:flex;gap:12px;position:relative">
+        return `<div class="timeline-row tl-item ${p.status>0?'done':''} ${isToday?'today':''}" data-edit="${p.id}" role="button" tabindex="0" data-kb-click aria-label="编辑教案：${esc(p.topic)}" style="display:flex;gap:12px;position:relative">
           <div class="tl-date"><b>${cnDate(p.date)}</b><span>${cnWeek(p.date)} · ${periodTag(p.period)}${isToday?' · 今天':''}</span></div>
           <div class="tl-line"></div>
           <div class="tl-card card">
@@ -6778,7 +6807,7 @@ Views.homework = function(view){
       const missing = studs.filter(s=>!st[s.id] || st[s.id]===0);
       const graded = studs.filter(s=>h.grades && h.grades[s.id] && h.grades[s.id].level).length;
       const overdue = h.dueAt < today;
-      return `<div class="hw-card card" data-hw="${h.id}">
+      return `<div class="hw-card card" data-hw="${h.id}" role="button" tabindex="0" data-kb-click aria-label="查看作业：${esc(h.title)}">
         <div class="hw-top">${subjTile(h.subject, 34)}<div style="flex:1;min-width:0"><div class="hw-title">${esc(h.title)}</div><div class="hw-meta"><span class="chip ${overdue?'gray':'amber'}">${esc(h.type||'书面作业')}</span><span>截止 ${esc(h.dueAt)}${overdue?' · 已截止':''}</span><span class="hw-graded">已批 ${graded}/${studs.length}</span></div></div></div>
         <div class="hw-desc">${esc(h.desc||'暂无说明')}</div>
         <div class="hw-prog"><div class="bar"><i style="width:${pct(submitted.length, studs.length)}%"></i></div><span>已交 <b style="color:var(--green-ink)">${submitted.length}</b>/${studs.length}</span></div>
@@ -7201,7 +7230,7 @@ Views.students = function(view){
   let studs = DB.students.filter(s=>listClasses.some(c=>c.id===s.classId));
   studs = studs.slice().sort((a,b)=>{ const ca = classes.findIndex(c=>c.id===a.classId), cb = classes.findIndex(c=>c.id===b.classId); return ca-cb || String(a.sid||'').localeCompare(String(b.sid||'')); });
   const descOf = s => s.name+' '+(s.sid||'')+' '+(s.tags||'')+' '+(classById(s.classId)||{}).name;
-  const rowHTML = s=>{ const c = classById(s.classId)||{}; const seat = seatOfStudent(s.classId, s.id); return `<tr class="click-row" data-sid="${s.id}" data-search="${esc(descOf(s))}">
+  const rowHTML = s=>{ const c = classById(s.classId)||{}; const seat = seatOfStudent(s.classId, s.id); const rowIdx = list.indexOf(s) + 2; return `<tr class="click-row" data-sid="${s.id}" data-search="${esc(descOf(s))}" aria-rowindex="${rowIdx}">
     <td><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span><b>${esc(s.name)}</b></div></td>
     <td class="muted">${esc(s.sid||'—')}</td><td>${esc(s.gender||'—')}</td><td>${esc(c.name||'')}</td><td class="muted">${esc(mdStr(s.birthday)||'—')}</td><td>${seat?'<span class="chip">'+seat.label+'</span>':'<span class="muted">未排座</span>'}</td><td>${s.tags?'<span class="chip green">'+esc(s.tags)+'</span>':''}</td>
     <td><button class="btn xs soft" data-profile="${s.id}">档案</button> <button class="btn xs" data-edit="${s.id}">编辑</button> <button class="btn xs danger" data-del="${s.id}">删除</button></td>
@@ -7219,7 +7248,7 @@ Views.students = function(view){
     </div>
     <div class="toolbar"><div class="search-box" style="margin:0;width:240px"><input id="st-search" placeholder="筛选姓名 / 学号 / 标签" aria-label="筛选学生姓名、学号或标签"></div><span class="muted small" id="st-count">显示 ${studs.length} 人</span><span class="spacer"></span>${DB.meta.demo ? '<span class="demo-flag">示例数据</span>' : ''}</div>
     <div class="card table-card">
-      <table class="table" id="stu-table">
+      <table class="table" id="stu-table" aria-label="学生名单" aria-rowcount="${studs.length + 1}">
         <thead><tr><th>学生</th><th>学号</th><th>性别</th><th>班级</th><th>生日</th><th>座位</th><th>标签</th><th style="width:170px">操作</th></tr></thead>
         <tbody></tbody>
       </table>
@@ -7265,6 +7294,7 @@ Views.students = function(view){
     start = ns; end = ne;
   }
   function paint(force){
+    tbl.setAttribute('aria-rowcount', String(list.length + 1));
     if(!list.length){ tbody.innerHTML = q ? emptySearchHTML : emptyAllHTML; start = -1; end = -1; return; }
     if(!rowH) rowH = guessH();
     const vh = view.clientHeight || window.innerHeight || 800;
@@ -7538,7 +7568,7 @@ Views.attendance = function(view){
     </div>
     <div class="card" style="padding:14px 16px;margin-bottom:14px">
       <div class="att-summary" id="att-summary"></div>
-      ${studs.length ? `<div class="att-grid" id="att-grid">${studs.map(s=>`<div class="att-chip st-present" data-sid="${s.id}"><i class="ac-dot"></i><span class="ac-name">${esc(s.name)}</span><span class="ac-st">出勤</span></div>`).join('')}</div>` : `<div class="empty"><div class="em-ico">${icon('users')}</div><b>该班级还没有学生</b><div class="muted small">导入名单或添加学生后才能点名。</div><div class="mis-empty-btns"><button class="btn primary sm" id="at-empty-addstu">去学生名单</button></div></div>`}
+      ${studs.length ? `<div class="att-grid" id="att-grid" role="group" aria-label="学生考勤状态">${studs.map((s,idx)=>{ const st=working[s.id]; return `<div class="att-chip st-${ATT_KEY[st]}" data-sid="${s.id}" data-kb-click role="button" tabindex="${idx===0?0:-1}" aria-label="${esc(s.name)}：${st}，方向键切换学生，回车或空格切换状态"><i class="ac-dot"></i><span class="ac-name">${esc(s.name)}</span><span class="ac-st">${st}</span></div>`; }).join('')}</div>` : `<div class="empty"><div class="em-ico">${icon('users')}</div><b>该班级还没有学生</b><div class="muted small">导入名单或添加学生后才能点名。</div><div class="mis-empty-btns"><button class="btn primary sm" id="at-empty-addstu">去学生名单</button></div></div>`}
       <div class="toolbar" style="margin:14px 0 0"><button class="btn" id="at-all">全部出勤</button><button class="btn primary" id="at-save">${icon('check')} 保存考勤${existing?'（更新已有记录）':''}</button><span class="chip amber hidden" id="at-dirty">● 有未保存的改动</span>${existing?'<button class="btn danger" id="at-del" style="margin-left:auto">删除本次记录</button>':''}<span class="muted small" style="align-self:center;margin-left:${existing?'0':'auto'}">${esc(c.name)} · ${esc(date)} ${cnWeek(date)} · ${periodLabel(period)}</span></div>
     </div>
     <div class="card">
@@ -7550,17 +7580,33 @@ Views.attendance = function(view){
     const cnt = {出勤:0,迟到:0,请假:0,缺勤:0}; studs.forEach(s=>{ cnt[working[s.id]]++; });
     $('#att-summary', view).innerHTML = ['出勤','迟到','请假','缺勤'].map(st=>'<div class="att-stat"><i style="background:'+({出勤:'#3f9b7f',迟到:'#e0a23a',请假:'#3f8de0',缺勤:'#d95353'})[st]+'"></i>'+st+' <b>'+cnt[st]+'</b></div>').join('') + '<div class="att-stat" style="margin-left:auto"><span class="muted">出勤率</span> <b>'+(studs.length?Math.round(cnt.出勤/studs.length*100):0)+'%</b></div>';
   };
-  $$('.att-chip', view).forEach(el=>{
+  const attChipLabel = (el, st)=>{ const nm = el.querySelector('.ac-name') ? el.querySelector('.ac-name').textContent : ''; el.setAttribute('aria-label', nm+'：'+st+'，方向键切换学生，回车或空格切换状态'); };
+  const chips = $$('.att-chip', view);
+  chips.forEach(el=>{
     const sid = el.dataset.sid; const st = working[sid];
-    el.className = 'att-chip st-'+ATT_KEY[st]; el.querySelector('.ac-st').textContent = st;
-    el.onclick = ()=>{ const cur = ATT_STATUS.indexOf(working[sid]); working[sid] = ATT_STATUS[(cur+1)%4]; el.className = 'att-chip st-'+ATT_KEY[working[sid]]; el.querySelector('.ac-st').textContent = working[sid]; refreshSummary(); setDirty(); };
+    el.className = 'att-chip st-'+ATT_KEY[st]; el.querySelector('.ac-st').textContent = st; attChipLabel(el, st);
+    el.onclick = ()=>{ const cur = ATT_STATUS.indexOf(working[sid]); working[sid] = ATT_STATUS[(cur+1)%4]; el.className = 'att-chip st-'+ATT_KEY[working[sid]]; el.querySelector('.ac-st').textContent = working[sid]; attChipLabel(el, working[sid]); refreshSummary(); setDirty(); };
   });
+  const attGrid = $('#att-grid', view);
+  if(attGrid){
+    attGrid.addEventListener('focusin', e=>{ const cur = e.target.closest('.att-chip'); if(cur) chips.forEach(c=>{ c.tabIndex = c===cur ? 0 : -1; }); });
+    attGrid.addEventListener('keydown', e=>{
+      const cur = e.target.closest('.att-chip'); if(!cur) return;
+      const i = chips.indexOf(cur); let ni = i;
+      if(e.key==='ArrowRight' || e.key==='ArrowDown') ni = (i+1) % chips.length;
+      else if(e.key==='ArrowLeft' || e.key==='ArrowUp') ni = (i-1+chips.length) % chips.length;
+      else if(e.key==='Home') ni = 0;
+      else if(e.key==='End') ni = chips.length-1;
+      else return;
+      e.preventDefault(); chips.forEach(c=>{ c.tabIndex = -1; }); chips[ni].tabIndex = 0; chips[ni].focus();
+    });
+  }
   refreshSummary();
   const attEmptyAdd = $('#at-empty-addstu', view); if(attEmptyAdd) attEmptyAdd.onclick = ()=>{ UI.classId = c.id; UI.stuClass = c.id; go('students'); };
   $('#at-class', view).onchange = e=>{ const v = e.target.value; if(v === c.id) return; const target = v; askLeave(()=>{ UI.classId = target; UI.attPeriod = null; renderApp(); }); if(dirty) e.target.value = c.id; };
   $('#at-date', view).onchange = e=>{ const target = e.target.value || todayStr(); if(target === date) return; askLeave(()=>{ UI.attDate = target; UI.attPeriod = null; renderApp(); }); if(dirty) e.target.value = date; };
   $('#at-period', view).onchange = e=>{ const target = Number(e.target.value); if(target === period) return; askLeave(()=>{ UI.attPeriod = target; renderApp(); }); if(dirty) e.target.value = String(period); };
-  $('#at-all', view).onclick = ()=>{ const changed = studs.some(s=>working[s.id] !== '出勤'); studs.forEach(s=>working[s.id]='出勤'); $$('.att-chip', view).forEach(el=>{ el.className='att-chip st-present'; el.querySelector('.ac-st').textContent='出勤'; }); refreshSummary(); if(changed) setDirty(); };
+  $('#at-all', view).onclick = ()=>{ const changed = studs.some(s=>working[s.id] !== '出勤'); studs.forEach(s=>working[s.id]='出勤'); $$('.att-chip', view).forEach(el=>{ el.className='att-chip st-present'; el.querySelector('.ac-st').textContent='出勤'; attChipLabel(el, '出勤'); }); refreshSummary(); if(changed) setDirty(); };
   $('#at-save', view).onclick = ()=>{
     if(!studs.length){ toast('该班级还没有学生','warn'); return; }
     const recs = {}; studs.forEach(s=>recs[s.id] = working[s.id]);
@@ -7607,8 +7653,8 @@ Views.seating = function(view){
       <div class="seat-grid" id="seat-grid">
         ${desks.map(pair=>'<div class="seat-desk">'+pair.map(i=>{
           const sid = seats[i]; const s = sid ? studentById(sid) : null;
-          if(!s) return '<div class="seat-slot" data-seat="'+i+'"><span>＋</span><span>空位</span></div>';
-          return '<div class="seat-slot has" draggable="true" data-seat="'+i+'" data-sid="'+s.id+'"><span class="ss-ava '+avatarClass(s)+'">'+esc(initials(s.name))+'</span><span class="ss-name">'+esc(s.name)+'</span></div>';
+          if(!s) return '<div class="seat-slot" data-seat="'+i+'" role="button" tabindex="0" data-kb-click aria-label="空座位 '+(i+1)+'"><span>＋</span><span>空位</span></div>';
+          return '<div class="seat-slot has" draggable="true" data-seat="'+i+'" data-sid="'+s.id+'" role="button" tabindex="0" data-kb-click aria-label="座位 '+(i+1)+'：'+esc(s.name)+'，回车选择换座"><span class="ss-ava '+avatarClass(s)+'">'+esc(initials(s.name))+'</span><span class="ss-name">'+esc(s.name)+'</span></div>';
         }).join('')+'</div>').join('')}
       </div>
       <div class="seat-note">共 ${studs.length} 名学生 · 已入座 ${seats.filter(Boolean).length} 人${overflow?' · ⚠️ 仍有 '+overflow+' 人超出 '+totalSeats+' 个座位，请到设置中调整班级人数或新增班级':''} · 座位调整自动保存</div>
@@ -7722,7 +7768,7 @@ Views.talks = function(view){
     </div>
     ${list.length ? '<div class="hw-grid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))">'+list.map(t=>{
       const s = studentById(t.studentId) || {name:'（学生已删除）'}; const follow = t.nextDate && t.nextDate >= today && t.nextDate <= soon; const overdue = t.nextDate && t.nextDate < today;
-      return `<div class="talk-card card" data-talk="${t.id}">
+      return `<div class="talk-card card" data-talk="${t.id}" role="button" tabindex="0" data-kb-click aria-label="查看谈话记录：${esc(s.name)} · ${esc(t.topic||'')}">
         <div class="tk-top"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span><b>${esc(s.name)}</b><span class="chip ${t.type==='家访'?'amber':t.type==='谈心谈话'?'green':'blue'}">${esc(t.type)}</span><span class="muted small" style="margin-left:auto">${esc(t.date)}</span></div>
         <div class="tk-topic">${esc(t.topic)}</div>
         <div class="tk-content">${esc(t.content)}</div>
@@ -8654,7 +8700,7 @@ Views.whiteboard = function(view){
     </div>
     <div class="wb-shell" id="wb-shell">
       <div class="wb-tabs" id="wb-tabs">
-        ${st.tabs.map(t=>'<div class="wb-tab '+(t.id===tab.id?'on':'')+'" data-wbtab="'+t.id+'" title="双击重命名"><span>'+esc(t.name)+'</span>'+(st.tabs.length>1?'<i data-wbclose="'+t.id+'">×</i>':'')+'</div>').join('')}
+        ${st.tabs.map(t=>'<div class="wb-tab '+(t.id===tab.id?'on':'')+'" data-wbtab="'+t.id+'" role="button" tabindex="0" data-kb-click'+(t.id===tab.id?' aria-current="true"':'')+' title="双击重命名" aria-label="板书：'+esc(t.name)+'，回车切换，双击重命名"><span>'+esc(t.name)+'</span>'+(st.tabs.length>1?'<i data-wbclose="'+t.id+'">×</i>':'')+'</div>').join('')}
         <button class="wb-tab-add" id="wb-newtab">＋ 新建板书</button>
         <span class="spacer" style="flex:1"></span>
         <span class="muted small" id="wb-saved">自动保存</span>
@@ -9955,7 +10001,7 @@ Views.assistant = function(view){
   if(UI.chatId && !chat) UI.chatId = null;
   const aiReady = aiConfigured();
   const quick = ['写一段家长会开场白','设计一节主题班会提纲','给临界生写一句鼓励语','分析一下最近一次考试','生成周末作业提醒通知'];
-  const chatList = chats.length ? chats.map(ch=>'<div class="ai-chat-item '+(chat && ch.id === chat.id?'on':'')+'" data-chat-open="'+ch.id+'"><div class="ai-chat-main"><b>'+esc(ch.title || '新对话')+'</b><small>'+(ch.messages && ch.messages.length)+' 条消息 · '+esc(String(ch.updatedAt||'').slice(5,10))+'</small></div><button type="button" class="ai-chat-del" data-chat-del="'+ch.id+'" title="删除对话">✕</button></div>').join('') : '<div class="ai-side-empty">还没有对话记录<br><span class="muted small">在右侧输入问题开始第一次对话</span></div>';
+  const chatList = chats.length ? chats.map(ch=>'<div class="ai-chat-item '+(chat && ch.id === chat.id?'on':'')+'" data-chat-open="'+ch.id+'" role="button" tabindex="0" data-kb-click'+(chat && ch.id === chat.id?' aria-current="true"':'')+' aria-label="打开对话：'+esc(ch.title || '新对话')+'"><div class="ai-chat-main"><b>'+esc(ch.title || '新对话')+'</b><small>'+(ch.messages && ch.messages.length)+' 条消息 · '+esc(String(ch.updatedAt||'').slice(5,10))+'</small></div><button type="button" class="ai-chat-del" data-chat-del="'+ch.id+'" aria-label="删除对话：'+esc(ch.title || '新对话')+'" title="删除对话">✕</button></div>').join('') : '<div class="ai-side-empty">还没有对话记录<br><span class="muted small">在右侧输入问题开始第一次对话</span></div>';
   const msgsHtml = chat && chat.messages.length ? chat.messages.map((m, i)=>{
     const who = m.role === 'assistant';
     if(!who) return '<div class="ai-msg user" style="animation-delay:'+Math.min(i*30,180)+'ms"><div class="ai-bubble">'+esc(m.content)+'</div></div>';

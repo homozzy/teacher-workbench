@@ -8,6 +8,49 @@
 <meta name="description" content="教学工作台：面向高中教师的本地存储工作台，含课堂可视化、课表、教学进度、教案、互动课件模板、作业、成绩与试卷分析、学生档案、考勤、座位、值日、谈话家访。">
 <title>教学工作台</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315221c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%238fd3b3' stroke-opacity='.4'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%23c8f26a' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'%3E%E6%95%99%3C/text%3E%3C/svg%3E">
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0c1511}
+html[data-theme="light"],html[data-theme="light"] body{background:#f4f1e8}
+#tw-boot,#tw-boot *{box-sizing:border-box;margin:0;padding:0}
+#tw-boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:linear-gradient(180deg,#0c1511 0%,#0a120e 100%);color:#edf1e4;font-family:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:13.5px;line-height:1.55;letter-spacing:0;-webkit-font-smoothing:antialiased}
+html[data-theme="light"] #tw-boot{background:linear-gradient(180deg,#f4f1e8 0%,#efebe1 100%);color:#1b2a24}
+#tw-boot .tb-mark{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:#dcc78f;color:#1b1810;font-family:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC","SimSun",serif;font-weight:700;font-size:25px;line-height:1;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+html[data-theme="light"] #tw-boot .tb-mark{background:#1f5144;color:#fbf9f3;box-shadow:0 10px 24px rgba(31,81,68,.16)}
+#tw-boot .tb-name{font-family:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC","SimSun",serif;font-size:21px;font-weight:700;letter-spacing:.04em;line-height:1.3}
+#tw-boot .tb-sub{font-size:11.5px;line-height:1.4;letter-spacing:.1em;color:#a4b5a7}
+html[data-theme="light"] #tw-boot .tb-sub{color:#56665d}
+#tw-boot .tb-bar{width:112px;height:2px;margin-top:2px;border-radius:2px;background:rgba(232,240,225,.12);overflow:hidden}
+html[data-theme="light"] #tw-boot .tb-bar{background:rgba(28,46,38,.12)}
+#tw-boot .tb-bar i{display:block;width:42%;height:100%;border-radius:2px;background:#dcc78f;animation:tb-slide 1.35s cubic-bezier(.4,0,.2,1) infinite}
+html[data-theme="light"] #tw-boot .tb-bar i{background:#1f5144}
+@keyframes tb-slide{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media (prefers-reduced-motion:reduce){#tw-boot .tb-bar i{animation:none;width:100%;opacity:.55}}
+@media print{#tw-boot{display:none}}
+</style>
+<script>
+(function(){ try{ var t=localStorage.getItem('tw_theme_v1')==='light'?'light':'dark'; document.documentElement.setAttribute('data-theme',t); var tm=document.querySelector('meta[name="theme-color"]'); if(tm) tm.setAttribute('content', t==='light'?'#f4f1e8':'#0c1511'); }catch(e){} })();
+</script>
+</head>
+<body>
+<div id="tw-boot" role="status" aria-label="正在载入教学工作台">
+  <div class="tb-mark" aria-hidden="true">教</div>
+  <div class="tb-name">教学工作台</div>
+  <div class="tb-sub">正在载入本地工作台</div>
+  <div class="tb-bar" aria-hidden="true"><i></i></div>
+</div>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar" aria-label="主导航"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <section class="view" id="view" tabindex="-1" aria-label="主要内容"></section>
+  </div>
+</div>
+<a class="skip-link" href="#view">跳到主要内容</a>
+<button id="nav-toggle" class="nav-toggle" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false"><span class="nt-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-wrap" role="status" aria-live="polite"></div>
+<div id="float-root"></div>
 <style id="tw-css">
 /* tokens.css */
 /* ============================================================
@@ -3514,24 +3557,6 @@ html[data-theme="light"] .storage-card.stale b{color:var(--amber)}
 
 </style>
 <script>
-(function(){ try{ var t=localStorage.getItem('tw_theme_v1')==='light'?'light':'dark'; document.documentElement.setAttribute('data-theme',t); var tm=document.querySelector('meta[name="theme-color"]'); if(tm) tm.setAttribute('content', t==='light'?'#f4f1e8':'#0c1511'); }catch(e){} })();
-</script>
-</head>
-<body>
-<div class="app" id="app">
-  <aside class="sidebar" id="sidebar" aria-label="主导航"></aside>
-  <div class="main">
-    <header class="topbar" id="topbar"></header>
-    <section class="view" id="view" tabindex="-1" aria-label="主要内容"></section>
-  </div>
-</div>
-<a class="skip-link" href="#view">跳到主要内容</a>
-<button id="nav-toggle" class="nav-toggle" type="button" aria-label="打开导航菜单" aria-controls="sidebar" aria-expanded="false"><span class="nt-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
-<div id="nav-scrim" class="nav-scrim" aria-hidden="true"></div>
-<div id="modal-root"></div>
-<div id="toast-root" class="toast-wrap" role="status" aria-live="polite"></div>
-<div id="float-root"></div>
-<script>
 (function(){
 'use strict';
 
@@ -4131,17 +4156,19 @@ function updateSaveState(ok){
   el.title = ok ? '数据已实时写入当前浏览器本地存储' : '写入失败：请立即到「数据与设置」导出备份';
   el.innerHTML = '<i class="save-dot" style="background:'+(ok?'#39a67f':'#cf4f4f')+'"></i><span>'+(ok?'已保存 '+pad2(t.getHours())+':'+pad2(t.getMinutes()):'保存失败 · 请导出备份')+'</span>';
 }
+function hideBoot(){ const b = document.getElementById('tw-boot'); if(b) b.remove(); }
 function renderApp(){
   if(!DB) return;
   if(window.__wbCleanup){ try{ window.__wbCleanup(); }catch(e){} window.__wbCleanup = null; }
   document.body.classList.remove('wb-casting');
   const cex = document.getElementById('wb-cast-exit'); if(cex) cex.remove();
-  if(!DB.classes.length){ renderAppEmpty(); return; }
+  if(!DB.classes.length){ renderAppEmpty(); hideBoot(); return; }
   if(!UI.classId || !classById(UI.classId)) UI.classId = DB.classes[0].id;
   if(subjectLocked() && DB.meta.role==='teacher' && UI.classId && !classesForSubject().some(c=>c.id===UI.classId)) UI.classId = DB.classes[0].id;
   document.body.dataset.route = UI.route;
   renderSidebar(); renderTopbar();
   renderView();
+  hideBoot();
 }
 function renderView(){
   const view = $('#view');
@@ -4496,6 +4523,7 @@ function bootApp(){
     $('#topbar').innerHTML = '<span class="top-title">教学工作台</span>';
     $('#view').innerHTML = '';
     showWelcome();
+    hideBoot();
     return;
   }
   UI.classId = DB.classes.length ? DB.classes[0].id : null;

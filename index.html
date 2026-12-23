@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0c1511">
-<meta name="description" content="教学工作台：面向高中教师的本地存储工作台，含课堂可视化、课表、教学进度、教案、互动课件模板、作业、成绩与试卷分析、学生档案、考勤、座位、值日、谈话家访。">
+<meta name="description" content="教学工作台：面向高中教师、数据本地保存的网页工作台，含课堂可视化、课表、教学进度、教案、互动课件模板、作业、成绩与试卷分析、学生档案、考勤、座位、值日、谈话家访。">
 <title>教学工作台</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315221c'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%238fd3b3' stroke-opacity='.4'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' fill='%23c8f26a' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'%3E%E6%95%99%3C/text%3E%3C/svg%3E">
 <style>
@@ -101,12 +101,12 @@ html[data-theme="light"] #tw-boot .tb-bar i{background:#1f5144}
   --input-bg:#0f1a15;
   --row-hover:rgba(232,240,225,.04);
   --ambient:linear-gradient(180deg,#0c1511 0%,#0a120e 100%);
-  --radius:18px;
-  --radius-card:15px;
-  --radius-ctl:9px;
+  --radius:14px;
+  --radius-card:12px;
+  --radius-ctl:8px;
   --font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
   --font-display:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
-  --font-num:"DIN Alternate","SF Pro Display","Noto Sans SC",Arial,sans-serif;
+  --font-num:"Bahnschrift","Segoe UI Variable Display","Noto Sans SC",Arial,sans-serif;
   --font-serif:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC","SimSun",serif;
   --font-ui:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
   --ease-expo:cubic-bezier(.22,1,.36,1);
@@ -156,12 +156,12 @@ html[data-theme="light"]{
   --input-bg:#fffdf8;
   --row-hover:rgba(31,81,68,.05);
   --ambient:linear-gradient(180deg,#f4f1e8 0%,#efebe1 100%);
-  --radius:16px;
-  --radius-card:15px;
-  --radius-ctl:9px;
+  --radius:14px;
+  --radius-card:12px;
+  --radius-ctl:8px;
   --font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
   --font-display:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
-  --font-num:"DIN Alternate","SF Pro Display","Noto Sans SC",Arial,sans-serif;
+  --font-num:"Bahnschrift","Segoe UI Variable Display","Noto Sans SC",Arial,sans-serif;
   --font-serif:"Noto Serif SC","Source Han Serif SC","STZhongsong","Songti SC","SimSun",serif;
   --font-ui:"Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;
   --ease-expo:cubic-bezier(.22,1,.36,1);
@@ -1644,22 +1644,6 @@ html[data-theme="dark"],:where(html[data-theme="dark"]) body{height:100%}
 :where(html[data-theme="dark"]) .bday-row .bd-ava{background:#22222b}
 :where(html[data-theme="dark"]) .quick-btn{background:#1d1d25;border:1px solid #282833;color:#c3c3d0;border-radius:11px}
 :where(html[data-theme="dark"]) .quick-btn:hover{background:rgba(127,227,176,.12);border-color:rgba(127,227,176,.28);color:#9af0c6}
-:where(html[data-theme="dark"]) .hs-insight{position:relative;overflow:hidden;border:none;background:linear-gradient(145deg,#ff9660 0%,#f0658d 34%,#8a5cf5 70%,#4f6bf5 100%);color:#fff;box-shadow:0 18px 40px rgba(110,70,220,.24)}
-:where(html[data-theme="dark"]) .hs-insight:before{content:"";position:absolute;inset:0;background:radial-gradient(260px 160px at 88% 8%,rgba(255,255,255,.28),transparent 70%),radial-gradient(220px 160px at 0% 100%,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
-:where(html[data-theme="dark"]) .hs-insight>*{position:relative}
-:where(html[data-theme="dark"]) .hs-insight .hi-top{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:600;opacity:.94}
-:where(html[data-theme="dark"]) .hs-insight .hi-top .hi-tag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 9px;font-size:10.5px}
-:where(html[data-theme="dark"]) .hs-insight .hi-big{font-size:38px;font-weight:800;letter-spacing:-.8px;line-height:1.12;margin:8px 0 2px;text-shadow:0 2px 10px rgba(0,0,0,.18)}
-:where(html[data-theme="dark"]) .hs-insight .hi-big small{font-size:13px;font-weight:600;opacity:.9;margin-left:4px;letter-spacing:0}
-:where(html[data-theme="dark"]) .hs-insight .hi-sub{font-size:11.5px;line-height:1.55;opacity:.94;margin-bottom:10px}
-:where(html[data-theme="dark"]) .hs-insight .hi-actions{display:flex;align-items:center;gap:10px}
-:where(html[data-theme="dark"]) .hs-insight .hi-btn{height:30px;padding:0 13px;border-radius:99px;background:#fff;color:#1a1420;font-size:12px;font-weight:700;display:inline-flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.18)}
-:where(html[data-theme="dark"]) .hs-insight .hi-btn:hover{background:#f6f2ff}
-:where(html[data-theme="dark"]) .hs-insight .hi-link{font-size:12px;font-weight:600;color:#fff;opacity:.92;cursor:pointer}
-:where(html[data-theme="dark"]) .hs-insight .hi-link:hover{opacity:1;text-decoration:underline}
-:where(html[data-theme="dark"]) .hs-insight .hi-meter{display:flex;gap:4px;margin-top:11px}
-:where(html[data-theme="dark"]) .hs-insight .hi-meter i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28)}
-:where(html[data-theme="dark"]) .hs-insight .hi-meter i.on{background:#fff}
 :where(html[data-theme="dark"]) .stage{background:#101015}
 :where(html[data-theme="dark"]) .stage .wall{background:linear-gradient(180deg,#1c1c24 0%,#17171e 62%,#131319 100%)}
 :where(html[data-theme="dark"]) .stage .wall:before{background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1px);background-size:20px 20px;opacity:.6}
@@ -1728,11 +1712,7 @@ html[data-theme="dark"],:where(html[data-theme="dark"]) body{height:100%}
 :where(html[data-theme="dark"]) .course-row .cr-bar{height:24px}
 :where(html[data-theme="dark"]) .bday-row{padding:3px 0}
 :where(html[data-theme="dark"]) .attend-line{margin-bottom:5px}
-:where(html[data-theme="dark"]) .hs-insight .hi-big{font-size:30px;margin:4px 0 0}
-:where(html[data-theme="dark"]) .hs-insight .hi-sub{font-size:10.5px;line-height:1.5;margin-bottom:7px}
-:where(html[data-theme="dark"]) .hs-insight .hi-actions{gap:8px}
-:where(html[data-theme="dark"]) .hs-insight .hi-btn{height:27px;font-size:11.5px;padding:0 12px}
-:where(html[data-theme="dark"]) .hs-insight .hi-meter{margin-top:8px}}
+}
 :where(html[data-theme="dark"]) .sched .period-cell{background:#1a1a21;color:#b8b8c6;border:1px solid #25252e}
 :where(html[data-theme="dark"]) .sched .period-cell b{color:#ededf2}
 :where(html[data-theme="dark"]) .sched-cell{background:#1a1a21;border-color:#2a2a34;color:#e6e6ee}
@@ -2133,7 +2113,7 @@ html[data-theme="light"] .toast{background:linear-gradient(180deg,#2b3a47,#1f2b3
 .field>label{font-size:11.5px!important;font-weight:650!important;letter-spacing:.25px;color:var(--muted)!important;margin-bottom:6px}
 .topbar{height:58px;padding:0 28px}
 .top-title{font-weight:700!important}
-.top-sub{font-size:11.5px!important;margin-left:10px}
+.top-sub{font-size:11.5px;margin-left:10px}
 .save-state{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--hair);background:var(--surface-1)}
 html[data-theme="light"] .save-state{background:#fffdf9}
 body[data-route="home"] .class-pill{height:34px!important;letter-spacing:.1px;transition:background .2s,border-color .2s,transform .18s var(--ease-expo),box-shadow .2s}
@@ -3090,9 +3070,9 @@ html[data-theme="dark"] .sd-pill.warn{color:#f3c277}
 
 html[data-theme="dark"] .imp-info b.ok{color:#8fe8bb}
 
-.storage-card.stale b{color:#e2a54c}
+.storage-card.stale b{color:var(--muted)}
 
-.storage-card.stale .storage-bar i{background:linear-gradient(90deg,#f2b25c,#ffb35c)!important}
+.storage-card.stale .storage-bar i{background:var(--accent)!important;background-image:none!important}
 .theme-toggle svg{width:14px;height:14px;flex:none}
 .hw-graded{color:var(--accent-2);font-weight:650;font-variant-numeric:tabular-nums}
 html[data-theme="light"] .hw-graded{color:#1f6a56}
@@ -3223,12 +3203,12 @@ html[data-theme="light"] .sidebar{background:#f7f3ea!important;border-right:1px 
 .brand-logo:after{display:none!important}
 .brand:hover .brand-logo{transform:none!important}
 .brand-name{font-size:17px!important;color:var(--ink)!important}
-.brand-sub{font-size:10.5px!important;color:var(--muted)!important;letter-spacing:.03em!important}
+.brand-sub{font-size:10.5px;color:var(--muted)!important;letter-spacing:.03em!important}
 .search-box input{background:var(--surface-1)!important;border:1px solid var(--hair)!important;border-radius:9px!important;color:var(--ink)!important}
 .search-box input::placeholder{color:var(--muted)!important}
 .search-box input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--focus)!important}
 .search-box .si{color:var(--muted)!important}
-.nav-head{font-size:11px!important;font-weight:600!important;color:var(--muted)!important;letter-spacing:.12em!important}
+.nav-head{font-size:11px;font-weight:600!important;color:var(--muted)!important;letter-spacing:.12em!important}
 .nav-item{background:transparent!important;color:var(--ink2)!important;border:none!important;box-shadow:none!important;border-radius:8px!important;
   transform:none!important;font-family:var(--font-ui)!important;font-weight:500!important;}
 .nav-item:hover{background:var(--row-hover)!important;color:var(--ink)!important;transform:none!important}
@@ -3281,7 +3261,7 @@ html[data-theme="dark"] .card,html[data-theme="light"] .card{padding:18px 20px}
 html[data-theme="dark"] .hs-card,html[data-theme="light"] .hs-card{padding:16px 17px!important}
 html[data-theme="dark"] .hs-card.hs-today,html[data-theme="light"] .hs-card.hs-today{background:var(--card-bg)!important;border:1px solid var(--hair)!important;}
 .hs-date{font-size:22px!important;color:var(--ink)!important;letter-spacing:.02em!important}
-.hs-term{font-size:11.5px!important;color:var(--muted)!important;margin-top:3px!important}
+.hs-term{font-size:11.5px;color:var(--muted)!important;margin-top:3px!important}
 .hs-stats{gap:0!important;margin-top:14px!important;border-top:1px solid var(--hair)!important;padding-top:12px!important}
 .hs-stat{background:transparent!important;border:none!important;border-radius:0!important;padding:0 10px!important;border-left:1px solid var(--hair)!important}
 .hs-stat:first-child{padding-left:0!important;border-left:none!important}
@@ -3537,7 +3517,7 @@ html[data-theme="light"] body[data-route="home"] .ht-next{color:var(--muted)}
 html[data-theme="light"] body[data-route="home"] .ht-next em{color:var(--muted)}
 html[data-theme="dark"] .profile-edit{color:#a4b5a7;opacity:.9}
 html[data-theme="light"] .profile-edit{color:#56665d;opacity:.9}
-html[data-theme="light"] .storage-card.stale b{color:var(--amber)}
+html[data-theme="light"] .storage-card.stale b{color:var(--muted)}
 .stage-empty{height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
 .nores-act{margin-top:10px}
 .setup-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--hair);font-size:12.5px;color:var(--ink)}
@@ -3555,6 +3535,189 @@ html[data-theme="light"] .storage-card.stale b{color:var(--amber)}
 
 .table tbody tr.v18-pad{pointer-events:none}
 
+/* ===== v22 执行层收敛：字号阶梯 / 圆角 / 表面 / 首页焦点 / 高频页 / 移动端 ===== */
+body{font-size:14px;line-height:1.6}
+html[data-theme] .page-head h2{font-size:28px!important}
+.page-desc{font-size:13px!important;max-width:700px}
+.card{border-radius:14px!important}
+.btn{height:36px}
+.btn.sm{height:32px!important}
+.btn.xs{height:30px!important;padding:0 10px!important;font-size:12px!important}
+.chip{height:22px!important;font-size:12px!important;padding:0 8px!important}
+.brand-sub{font-size:12px!important}
+.profile-edit{font-size:12px}
+.nav-head{font-size:12px!important}
+.topbar{height:60px}
+.top-sub{font-size:12px!important}
+.save-state{height:36px;font-size:12px}
+body[data-route="home"] .class-pill{height:36px!important;font-size:13px}
+body[data-route="home"] .hbtn{height:36px!important;font-size:13px;padding:0 12px}
+body[data-route="home"] .ht-chip{height:36px;font-size:13px}
+.role-switch button{height:36px;padding:0 13px;font-size:12.5px!important}
+html[data-theme] body[data-route="home"] .home-top-right .role-switch button{height:36px;padding:0 12px}
+body[data-route="home"] .class-pill.add{min-width:36px}
+body[data-route="home"] .zoom-ctl{height:36px}
+body[data-route="home"] .home-actions .zoom-ctl button{height:36px;width:36px}
+/* 首页：下一节课是唯一焦点，教室场景降为氛围层 */
+body[data-route="home"] .view{padding:18px 24px 24px}
+.home-wrap{display:grid;grid-template-columns:minmax(0,1fr) 332px;grid-template-rows:auto minmax(0,1fr);gap:14px;height:calc(100vh - 60px - 42px);min-height:0}
+.home-hero{grid-column:1/-1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 22px;background:linear-gradient(120deg,var(--surface-2),var(--surface-1) 72%);border:1px solid var(--hair-strong);border-radius:14px;box-shadow:var(--elev-1)}
+.home-hero:after{content:"";position:absolute;right:-40px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--focus),transparent 68%);pointer-events:none}
+.hh-main{position:relative;min-width:0;flex:1}
+.hh-kicker{font-size:12px;font-weight:650;letter-spacing:.08em;color:var(--accent)}
+.hh-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:4px}
+.hh-time{font-family:var(--font-num);font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.02em;color:var(--ink)}
+.hh-period{font-size:13px;font-weight:650;color:var(--ink2);padding:2px 8px;border:1px solid var(--hair-strong);border-radius:6px}
+.hh-class{font-family:var(--font-serif);font-size:20px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.hh-meta{margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hh-actions{position:relative;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hh-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:46px;padding:0 18px;border-radius:9px;border:1px solid var(--hair-strong);background:var(--surface-1);color:var(--ink);font-size:14px;font-weight:650;transition:background .16s,border-color .16s,transform .12s}
+.hh-btn:hover{background:var(--surface-3);border-color:var(--hair-strong)}
+.hh-btn:active{transform:scale(.98)}
+.hh-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:700;padding:0 24px}
+.hh-btn.primary:hover{background:var(--accent);filter:brightness(1.07)}
+.hh-btn svg{width:16px;height:16px}
+.classroom-card{grid-column:1;min-height:0;height:100%;border-radius:14px!important;box-shadow:var(--elev-1)!important}
+.home-side{grid-column:2;min-height:0;width:auto;overflow-y:auto;gap:10px;padding-right:2px}
+.home-side a,.home-side .hi-btn{display:inline-flex;align-items:center;min-height:36px}
+.home-side .hi-btn{height:36px;padding:0 10px}
+body[data-route="home"] .hs-card span,body[data-route="home"] .hs-card em{font-size:12px}
+.mobile-roster{display:none}
+/* 顶栏课堂工具收纳 */
+body[data-route="home"] .topbar{overflow:visible}
+.home-tools{position:relative;display:flex;align-items:center;gap:6px}
+body[data-route="home"] .home-tools .home-actions{position:absolute;top:44px;right:0;z-index:70;display:none;margin-left:0;flex-direction:column;align-items:stretch;gap:8px;width:248px;padding:12px;background:var(--surface-1);border:1px solid var(--hair-strong);border-radius:12px;box-shadow:var(--elev-2)}
+body[data-route="home"] .home-tools.open .home-actions{display:flex}
+.home-tools .home-actions .hbtn{justify-content:flex-start;width:100%}
+.home-tools .home-actions .zoom-ctl{width:100%;justify-content:space-between}
+.home-tools .home-actions .zoom-ctl button{flex:1}
+.home-tools .home-actions .zoom-ctl button:nth-child(2){flex:1.4}
+/* 首页字号地板 */
+.hs-term,.hs-stat span,.hs-title a,.hs-card .muted.small,.bless-btn,.bday-row,.course-row .cr-time,.course-row .cr-sub,.attend-line,.c-link,.set-card .small,.field>label{font-size:12px}
+html[data-theme] .hs-card{padding:14px 16px!important;border-radius:12px!important}
+.hs-title{font-size:13.5px!important;margin-bottom:7px}
+.hs-title a{padding:2px 0}
+.hs-today{padding-bottom:12px}
+.hs-date{font-size:20px!important}
+.hs-stats{margin-top:10px!important;padding-top:10px!important}
+.hs-stat span{font-size:12px!important;letter-spacing:.02em!important}
+.hs-stat b{font-size:21px!important}
+.course-row{padding:5px 0}
+.attend-line{line-height:1.6}
+.hs-insight .hi-tag,.hs-insight .hi-top,.hs-insight .hi-sub{font-size:12px!important}
+.hs-insight .hi-big{font-size:34px!important;line-height:1.1}
+.hs-insight .hi-btn{height:36px!important;padding:0 14px!important;font-size:12.5px}
+.hs-insight .hi-link{display:inline-flex;align-items:center;min-height:36px;font-size:12.5px}
+.home-dock{border-radius:12px!important;padding:5px 6px!important;bottom:10px}
+.dock-btn{height:36px;font-size:12.5px;padding:0 12px}
+.home-dock .dock-btn svg{width:14px;height:14px}
+/* 教室插画内可读性微调（保持比例，仅提高下限） */
+.stage .seat .s-name{font-size:12px;max-width:66px}
+.stage .desk-grid.more .seat .s-name{font-size:12px;max-width:62px}
+.stage .board-col h5,.stage .board-col .bline.bnote,.stage .board-center .bc-week,.stage .board-center .bc-label,.stage .board-center .bc-foot{font-size:12px}
+.stage .board-col .bline b,.stage .board-col .bcourse-grid .bline b{font-size:12px!important}
+.stage .room-station span,.stage .sticky-duty,.stage .sticky-duty b,.stage .sticky-duty span,.stage .podium .tag{font-size:12px}
+.stage .board-col .bcourse-grid .bline{font-size:12px}
+.stage .c-row.muted,.stage .corner-card .c-link{font-size:12px}
+/* 高频页：表格与名单 */
+.table thead th{font-size:12px;padding:10px 12px;background:var(--surface-2);position:sticky;top:0;z-index:2}
+.table td{padding:9px 12px}
+.table tbody tr.click-row{cursor:pointer}
+.table-card{padding:0 0 2px;overflow:hidden}
+.table-card .table{margin:0 12px;width:calc(100% - 24px)}
+#stu-table td:last-child{width:116px;text-align:right;white-space:nowrap;opacity:.55;transition:opacity .14s}
+#stu-table tr.click-row:hover td:last-child,#stu-table tr.click-row:focus-within td:last-child{opacity:1}
+#stu-table td:last-child .btn{height:30px!important;padding:0 8px!important;margin-left:4px}
+#stu-table tr.click-row:hover .stu-cell b{color:var(--accent)}
+.stu-cell b{font-weight:650}
+/* 高频页：成绩录入 */
+.grade-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.grade-table-wrap{max-height:calc(100vh - 252px);border-radius:0 0 12px 12px!important}
+.grade-table{table-layout:fixed}
+.grade-table th:first-child{width:34%}
+.grade-table th:nth-child(2){width:16%}
+.grade-table th{padding:9px 10px!important;font-size:12px!important}
+.grade-table td{padding:5px 10px!important;height:48px}
+.grade-table .g-name{font-weight:600}
+.grade-table .g-name .stu-cell{gap:8px}
+.grade-table .g-sid{display:inline;margin-left:8px;font-size:12px!important;font-weight:400}
+.grade-in{width:72px!important;height:34px!important;border-radius:8px!important;font-size:15px!important}
+.grade-in.total{width:92px!important}
+.grade-side .gs-block{padding:14px 16px!important}
+/* 高频页：课表改为连续网格 */
+.sched-wrap{border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.sched{border-spacing:0!important;width:100%}
+.sched thead th{padding:10px 10px!important;font-size:12px;border-bottom:1px solid var(--hair-strong)}
+.sched thead th.today{color:var(--accent);border-bottom:2px solid var(--accent)}
+.sched .period-cell{border-radius:0!important;border:0!important;border-right:1px solid var(--hair)!important;border-bottom:1px solid var(--hair)!important;background:var(--surface-1)!important;padding:8px 6px!important}
+.sched-cell{border-radius:0!important;border:0!important;border-right:1px solid var(--hair)!important;border-bottom:1px solid var(--hair)!important;min-height:58px!important;padding:8px 10px 8px 14px!important;background:transparent!important;position:relative}
+.sched-cell:hover{background:var(--row-hover)!important;box-shadow:none}
+.sched-cell.today-col{background:var(--green-weak)!important;box-shadow:none}
+.sched-cell.mine{background:var(--green-weak)!important;box-shadow:inset 3px 0 0 var(--accent)!important}
+.sched-cell.empty-cell{background:transparent!important;border:0!important;border-right:1px solid var(--hair)!important;border-bottom:1px solid var(--hair)!important;color:var(--muted);opacity:1}
+.sched-cell.empty-cell .ec-plus{opacity:0;transition:opacity .14s;font-size:12px}
+.sched-cell.empty-cell:hover .ec-plus{opacity:1}
+.sched-cell .sc-sub{font-size:13.5px!important}
+.sched-cell .sc-meta{font-size:12px!important}
+.sched-legend-label,.sched .period-cell span{font-size:12px!important}
+/* 设置页：信任与层级 */
+.set-grid{gap:14px}
+html[data-theme] .sd-main-btn{height:42px}
+#bk-import{background:transparent!important;color:var(--ink)!important;border:1px solid var(--hair-strong)!important}
+#bk-import:hover{background:var(--surface-3)!important}
+.sd-stat span,.sd-stat em,.sd-env,.sdm-steps span,.sdm-note,.snap-note,.backup-row small,.class-row .cr-sub,.tips li{font-size:12px;line-height:1.65}
+.sd-env{border-style:solid;border-color:var(--hair);background:var(--surface-1)}
+.sd-env-sub{margin-left:auto;font-size:12px}
+.offline-badge{font-size:12px;border:1px solid var(--hair);border-radius:99px;padding:5px 10px;background:var(--surface-1);color:var(--muted)}
+.sdm-steps>div{border:0;padding:0;min-height:30px}
+.sdm-steps b{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink);font-family:var(--font-num);font-size:12px}
+.sd-pill{font-size:12px}
+/* 移动端：可读名单替代微缩教室，顶栏与触控目标达标 */
+@media (max-width:900px){
+  body{font-size:14px}
+  body[data-route="home"] .topbar{padding:8px 12px 8px 54px;gap:8px;height:auto}
+  body[data-route="home"] .topbar .class-pill{height:44px!important;padding:0 14px;font-size:13.5px}
+  body[data-route="home"] .topbar .class-pill.add{width:44px;justify-content:center}
+  body[data-route="home"] .home-top-right{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+  body[data-route="home"] .home-tools{display:none}
+  body[data-route="home"] .save-state{height:36px;padding:0 9px;font-size:12px}
+  body[data-route="home"] .role-switch button{height:44px!important}
+  body[data-route="home"] .view{padding:12px 12px 24px}
+  body[data-route="home"] .home-wrap{display:flex;flex-direction:column;height:auto;min-height:0;gap:12px}
+  body[data-route="home"] .home-hero{order:-1;flex-direction:column;align-items:stretch;gap:14px;padding:16px}
+  .hh-time{font-size:36px}
+  .hh-class{font-size:20px}
+  .hh-meta{white-space:normal;line-height:1.5}
+  .hh-actions{width:100%;gap:8px}
+  .hh-btn{flex:1;height:48px;padding:0 12px;font-size:14px}
+  .hh-btn.primary{flex:1.25;padding:0 14px}
+  body[data-route="home"] .classroom-card{height:auto;min-height:0;width:100%}
+  body[data-route="home"] .stage-shell{height:0;min-height:0;overflow:hidden;padding:0;border:0}
+  .mobile-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:10px;max-height:244px;overflow-y:auto}
+  .mr-item{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:var(--surface-2);color:var(--ink);font-size:13px;font-weight:550;text-align:left;overflow:hidden}
+  .mr-item .mini-ava{width:28px;height:28px;font-size:12px;flex:none}
+  .mr-item span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .home-dock{width:calc(100% - 12px);margin:0 auto 8px;padding:6px;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;bottom:auto;position:static;transform:none;border-radius:12px!important}
+  body[data-route="home"] .dock-btn{height:44px!important;padding:0 8px!important;font-size:13px!important}
+  .home-side{width:100%;overflow:visible;gap:10px}
+  .hs-card{margin:0}
+  .hs-title a,.hi-link,.hs-card .c-link,.hs-card .hi-btn{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px}
+  .hs-card .hi-btn,.hs-insight .hi-btn{height:44px!important}
+  body[data-route="home"] .hs-insight .hi-link{min-height:44px}
+  .bless-btn{min-height:44px}
+  .hs-card .chip{height:24px!important}
+  .course-row .cr-bar{height:28px}
+  body[data-route="home"] .hs-card .muted.small,body[data-route="home"] .hs-term,body[data-route="home"] .hs-stat span,body[data-route="home"] .course-row .cr-time,body[data-route="home"] .course-row .cr-sub,body[data-route="home"] .attend-line,body[data-route="home"] .bday-row{font-size:12px!important}
+  .nav-item{min-height:44px}
+  .page-head h2{font-size:24px!important}
+  .btn{height:44px}
+  .btn.sm,.btn.xs{height:40px!important}
+  .table thead th{font-size:12px}
+  #stu-table td:last-child{width:auto}
+  #stu-table td:last-child{opacity:1}
+  .grade-in{height:40px!important}
+  .sched-cell{min-height:64px!important}
+}
 </style>
 <script>
 (function(){
@@ -3748,7 +3911,7 @@ function refreshStorageCard(){
     let sp = row.querySelector('span'), b = row.querySelector('b');
     if(!sp || !b){ row.innerHTML = '<span></span><b></b>'; sp = row.querySelector('span'); b = row.querySelector('b'); }
     if(sp) sp.textContent = '本地存储 ' + (used/1024).toFixed(0) + ' KB';
-    if(b) b.textContent = lastB === null ? '尚未备份' : (lastB === 0 ? '今日已备份' : lastB + ' 天前备份');
+    if(b) b.textContent = lastB === null ? '未备份' : (lastB === 0 ? '今日已备份' : lastB + ' 天前备份');
   }
   const bar = sc.querySelector('.storage-bar i'); if(bar) bar.style.width = usedPct + '%';
 }
@@ -4043,7 +4206,7 @@ function renderSidebar(){
     <div class="side-foot">
       <div class="nav-item side-settings ${UI.route==='settings'?'active':''}" data-go="settings" role="button" tabindex="0" data-kb-click${UI.route==='settings'?' aria-current="page"':''}>${icon('gear')}<span>数据与设置</span></div>
       <div class="storage-card${(lastB===null || lastB > 7) ? ' stale' : ''}" id="storage-card" title="点击进入数据与设置（备份 / 恢复）">
-        <div style="display:flex;justify-content:space-between"><span>本地存储 ${(used/1024).toFixed(0)} KB</span><b>${lastB===null?'尚未备份':(lastB===0?'今日已备份':lastB+' 天前备份')}</b></div>
+        <div style="display:flex;justify-content:space-between"><span>本地存储 ${(used/1024).toFixed(0)} KB</span><b>${lastB===null?'未备份':(lastB===0?'今日已备份':lastB+' 天前备份')}</b></div>
         <div class="storage-bar"><i style="width:${usedPct}%"></i></div>
       </div>
       <button class="theme-toggle" id="theme-toggle" title="在浅色日间教室与深色夜间教室之间切换">${currentTheme()==='light' ? icon('moon')+'切换到深色模式' : icon('sun')+'切换到浅色模式'}</button>
@@ -4421,7 +4584,7 @@ function showWelcome(){
     body:`<div class="welcome">
       <div class="w-logo">教</div>
       <h2>教学工作台</h2>
-      <p>本地存储的教师个人工作台。<br>所有数据只保存在当前浏览器本地，不上传任何服务器。</p>
+      <p>无需登录、数据只保存在当前浏览器的教师个人工作台。<br>所有数据只保存在当前浏览器本地，不上传任何服务器。</p>
       <div class="welcome-btns">
         ${typeof buildMyData === 'function' ? '<button class="btn primary" id="w-real">载入我的班级数据（22班 · 32班）</button>' : ''}
         <button class="btn ${typeof buildMyData === 'function' ? '' : 'primary'}" id="w-demo">载入示例数据体验</button>
@@ -4628,7 +4791,7 @@ function getEnvInfo(touch){
   const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
   const browser = /Edg\//.test(ua) ? 'Edge' : (/Chrome\//.test(ua) ? 'Chrome' : (/Firefox\//.test(ua) ? 'Firefox' : (/Safari\//.test(ua) ? 'Safari' : '浏览器')));
   const os = /Windows/.test(ua) ? 'Windows' : (/Android/.test(ua) ? 'Android' : (/iPhone|iPad/.test(ua) ? 'iOS' : (/Mac OS X/.test(ua) ? 'macOS' : '其他系统')));
-  const where = (typeof location !== 'undefined' && location.protocol === 'file:') ? '本地文件' : ((typeof location !== 'undefined' && location.origin) || '本地');
+  const where = (typeof location !== 'undefined' && location.protocol === 'file:') ? '本地文件' : '网页版';
   if(!e || !e.id){
     e = {id:'env_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7), createdAt:new Date().toISOString(), browser, os, where};
   }
@@ -4826,29 +4989,29 @@ function nextLessonInfo(classes){
 }
 function homeTopbarHTML(c, subject, role){
   const mine = classesForSubject(); const classes = mine.length ? mine : DB.classes;
-  const nl = nextLessonInfo(classes);
   return `
     <div class="ht-left">
       <div class="class-pills">${classes.map((cl,i)=>'<button class="class-pill '+(cl.id===c.id?'on':'')+'" data-class="'+cl.id+'"><i style="background:'+(cl.id===c.id?'#7fe3bb':HOME_DOTS[i%HOME_DOTS.length])+'"></i>'+esc(cl.name)+'</button>').join('')}<button class="class-pill add" data-go="settings" title="新增班级">＋</button></div>
     </div>
     <button class="ht-chip" data-go="seating" title="座位表 / 调整桌椅">${icon('grid')}<span>班级与桌椅</span></button>
-    <div class="ht-next">下次上课：${nl ? '<b>'+nl.label+' '+periodTag(nl.period)+' '+nl.time+'</b><em>'+esc(nl.cls.name)+' · '+esc(nl.cell.room||nl.cls.room||'教室')+'</em>' : '<b>本周期暂无'+esc(mySubject())+'课</b>'}</div>
     <div class="top-right home-top-right">
       <div class="save-state" id="save-state"><i class="save-dot"></i><span>已保存到本机</span></div>
-      <div class="home-actions">
-        <button class="hbtn dark" id="h-pick">${icon('shuffle')}<span>随机点名</span></button>
-        <button class="hbtn" id="h-timer">${icon('clock')}<span>计时</span></button>
-        <button class="hbtn ${UI.homeStudentView?'on':''}" id="h-view" title="${UI.homeStudentView?'当前学生视角，点击切回讲台视角':'当前讲台视角，点击切换学生视角'}">${icon('eye')}<span>学生视角</span></button>
-        <div class="zoom-ctl"><button id="h-zoom-out" title="缩小">−</button><button id="h-zoom-fit" title="恢复适应窗口">${Math.round((UI.homeZoom||1)*100)}%</button><button id="h-zoom-in" title="放大">＋</button></div>
-        <button class="hbtn" id="h-full">⛶<span>全屏</span></button>
+      <div class="home-tools" id="home-tools">
+        <button class="hbtn" id="h-pick">${icon('shuffle')}<span>随机点名</span></button>
+        <button class="hbtn" id="h-tools" aria-expanded="false" aria-controls="home-tools-panel">工具</button>
+        <div class="home-actions" id="home-tools-panel">
+          <button class="hbtn" id="h-timer">${icon('clock')}<span>计时</span></button>
+          <button class="hbtn ${UI.homeStudentView?'on':''}" id="h-view" title="${UI.homeStudentView?'当前学生视角，点击切回讲台视角':'当前讲台视角，点击切换学生视角'}">${icon('eye')}<span>学生视角</span></button>
+          <div class="zoom-ctl"><button id="h-zoom-out" title="缩小">−</button><button id="h-zoom-fit" title="恢复适应窗口">${Math.round((UI.homeZoom||1)*100)}%</button><button id="h-zoom-in" title="放大">＋</button></div>
+          <button class="hbtn" id="h-full">⛶<span>全屏</span></button>
+        </div>
       </div>
       <div class="role-switch" title="切换视角：任课教师只管理自己的学科；班主任视角可管理全科与班级事务">
         <button class="${role==='teacher'?'on':''}" data-role="teacher">任课教师</button>
         <button class="${role==='head'?'on':''}" data-role="head">班主任</button>
       </div>
     </div>`;
-}
-function bindHomeTopbar(tb){
+}function bindHomeTopbar(tb){
   // v19：切班只就地更新胶囊选中态（保留键盘焦点，不重建整条顶栏）
   const classPills = $$('.class-pill[data-class]', tb);
   classPills.forEach((b, bi)=>b.addEventListener('click', ()=>{
@@ -4863,7 +5026,14 @@ function bindHomeTopbar(tb){
     renderView();
   }));
   $$('[data-go]', tb).forEach(el=>el.addEventListener('click', ()=>go(el.dataset.go)));
-  const pick = $('#h-pick', tb); if(pick) pick.onclick = ()=>openPicker(UI.classId);
+  const pick = $('#h-pick', tb); if(pick) pick.onclick = ()=>{ const w = $('#home-tools', tb); if(w) w.classList.remove('open'); openPicker(UI.classId); };
+  const toolsWrap = $('#home-tools', tb), toolsBtn = $('#h-tools', tb);
+  const closeTools = ()=>{ if(!toolsWrap) return; toolsWrap.classList.remove('open'); if(toolsBtn) toolsBtn.setAttribute('aria-expanded','false'); };
+  if(toolsWrap && toolsBtn){
+    toolsBtn.onclick = (e)=>{ e.stopPropagation(); const open = toolsWrap.classList.toggle('open'); toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    tb.onclick = (e)=>{ if(!e.target.closest('#home-tools')) closeTools(); };
+    tb.onkeydown = (e)=>{ if(e.key === 'Escape') closeTools(); };
+  }
   const tm = $('#h-timer', tb); if(tm) tm.onclick = openTimerDialog;
   const vw = $('#h-view', tb); if(vw) vw.onclick = ()=>{
     UI.homeStudentView = !UI.homeStudentView;
@@ -5162,10 +5332,39 @@ function setupCardHTML(ctx){
     ${items.map(x=>'<div class="setup-row'+(x.ok?' done':'')+'"><span class="setup-dot">'+(x.ok?'✓':'')+'</span><span class="setup-txt">'+esc(x.txt)+'</span>'+(x.ok?'':'<button type="button" class="btn xs soft" data-setup-go="'+x.go+'">'+x.btn+'</button>')+'</div>').join('')}
   </div>`;
 }
+function homeHeroHTML(ctx){
+  const mine = classesForSubject(); const classes = mine.length ? mine : DB.classes;
+  const nl = nextLessonInfo(classes);
+  const now = new Date(); let countTxt = '';
+  if(nl && nl.label === '今天'){
+    const hm = String(nl.time||'').split(':').map(Number); const diff = hm[0]*60 + hm[1] - (now.getHours()*60 + now.getMinutes());
+    if(diff > 0) countTxt = diff >= 60 ? ('还有 ' + Math.floor(diff/60) + ' 小时' + (diff%60 ? ' ' + (diff%60) + ' 分' : '')) : ('还有 ' + diff + ' 分钟');
+  }
+  const cls = nl ? nl.cls : ctx.c;
+  const room = nl ? (nl.cell.room || nl.cls.room || '教室') : '';
+  let title, meta;
+  if(nl){ title = esc(cls.name); meta = esc(mySubject()) + ' · ' + esc(room) + ' · 第 ' + nl.period + ' 节' + (countTxt ? ' · ' + countTxt : ''); }
+  else { title = '今日课程已结束'; meta = '可以安心备课，或到课表查看后续安排。'; }
+  return `<section class="home-hero" aria-label="下一节课">
+    <div class="hh-main">
+      <div class="hh-kicker">${nl ? '下一节课 · ' + esc(nl.label) : '今日课堂'}</div>
+      <div class="hh-row">${nl ? '<span class="hh-time">' + esc(nl.time) + '</span><span class="hh-period">第 ' + nl.period + ' 节</span>' : ''}<h3 class="hh-class">${title}</h3></div>
+      <div class="hh-meta">${meta}</div>
+    </div>
+    <div class="hh-actions">
+      <button type="button" class="hh-btn primary" data-dock="pick">${icon('play')} 开始上课</button>
+      <button type="button" class="hh-btn" data-go="attendance">${icon('users')} 课堂考勤</button>
+    </div>
+  </section>`;
+}
 function homePageHTML(ctx, emptyStage){
+  const isNarrow = typeof matchMedia === 'function' && matchMedia('(max-width: 900px)').matches;
+  const roster = isNarrow ? classStudents(ctx.c.id).map(s=>'<button type="button" class="mr-item" data-sid="'+s.id+'"><span class="mini-ava '+avatarClass(s)+'">'+esc(initials(s.name))+'</span><span>'+esc(s.name)+'</span></button>').join('') : '';
   return `<div class="home-wrap">
+    ${homeHeroHTML(ctx)}
     <div class="classroom-card" id="classroom-card">
       <div class="stage-shell">${emptyStage}</div>
+      <div class="mobile-roster" aria-label="班级名单">${roster || '<span class="muted small">还没有学生</span>'}</div>
       <div class="home-dock">
         <button class="dock-btn dark" data-dock="pick">${icon('play')} 上课</button>
         <button class="dock-btn" data-go="attendance">考勤</button>
@@ -5206,7 +5405,7 @@ function bindHome(view, ctx){
     const inside = el=>el && view.contains(el);
     const emptyBtn = t.closest('#home-empty-students');
     if(inside(emptyBtn)){ UI.classId = ctx.c.id; UI.stuClass = ctx.c.id; go('students'); return; }
-    const seat = t.closest('.seat[data-sid]');
+    const seat = t.closest('.seat[data-sid], .mr-item[data-sid]');
     if(inside(seat)){ if(window.openStudentProfile) openStudentProfile(seat.dataset.sid); return; }
     const bless = t.closest('[data-bless]');
     if(inside(bless)){
@@ -5220,7 +5419,7 @@ function bindHome(view, ctx){
       toast('已为 '+s.name+' 送上生日祝福 🎂','ok');
       return;
     }
-    const pickBtn = t.closest('.home-dock [data-dock="pick"]');
+    const pickBtn = t.closest('[data-dock="pick"]');
     if(inside(pickBtn)){ openPicker(ctx.c.id); return; }
     const setupGo = t.closest('[data-setup-go]');
     if(inside(setupGo)){
@@ -6944,7 +7143,7 @@ Views.grades = function(view){
       const full = Number(exam.fullScore)||100; const hasItems = exam.items && exam.items.length;
       if(hasItems){
         if(!exam.itemScores) exam.itemScores = {};
-        const cells = studs.map(s=>{ const row = exam.itemScores[s.id] || []; return `<tr data-row="${s.id}"><td class="g-name"><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span>${esc(s.name)}</div><div class="muted g-sid" style="font-size:11px;margin-left:36px">${esc(s.sid||'')}</div></td>`+
+        const cells = studs.map(s=>{ const row = exam.itemScores[s.id] || []; return `<tr data-row="${s.id}"><td class="g-name"><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span><b>${esc(s.name)}</b><span class="muted g-sid">${esc(s.sid||'')}</span></div></td>`+
           exam.items.map((it,qi)=>`<td><input class="grade-in" aria-label="${esc(s.name)} 第 ${qi+1} 题 ${esc(it.kp)}" data-sid="${s.id}" data-qi="${qi}" max="${it.score}" inputmode="decimal" value="${row[qi]!==undefined&&row[qi]!==null?row[qi]:''}" title="${esc(it.kp)} · 满分 ${it.score} 分"></td>`).join('')+
           `<td><span class="chip green" data-total="${s.id}" style="font-weight:700;font-size:12.5px">${exam.itemScores[s.id] ? round1(sum(exam.itemScores[s.id])) : '—'}</span></td></tr>`; }).join('');
         return `<div class="grade-layout">
@@ -6955,7 +7154,7 @@ Views.grades = function(view){
           <div class="card grade-side" id="grade-side">${gradeSideHTML(exam)}</div>
         </div>`;
       } else {
-        const rows = studs.map(s=>{ const v = exam.scores ? exam.scores[s.id] : undefined; return `<tr><td class="g-name"><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span>${esc(s.name)}</div><div class="muted g-sid" style="font-size:11px;margin-left:36px">${esc(s.sid||'')}</div></td><td><input class="grade-in total" aria-label="${esc(s.name)} 总分" data-sid="${s.id}" max="${full}" inputmode="decimal" value="${v!==undefined&&v!==null?v:''}"></td></tr>`; }).join('');
+        const rows = studs.map(s=>{ const v = exam.scores ? exam.scores[s.id] : undefined; return `<tr><td class="g-name"><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span><b>${esc(s.name)}</b><span class="muted g-sid">${esc(s.sid||'')}</span></div></td><td><input class="grade-in total" aria-label="${esc(s.name)} 总分" data-sid="${s.id}" max="${full}" inputmode="decimal" value="${v!==undefined&&v!==null?v:''}"></td></tr>`; }).join('');
         return `<div class="grade-layout">
           <div class="card" style="overflow:hidden">
             <div style="padding:10px 14px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip green">${esc(exam.subject)}</span><span class="chip">${esc(exam.type||'考试')}</span><span class="chip blue">${esc(exam.date)}</span><span class="chip amber">满分 ${full} 分 · 总分录入</span><span class="muted small" style="margin-left:auto">录入即自动保存 · 留空表示缺考</span></div>
@@ -7261,7 +7460,7 @@ Views.students = function(view){
   const rowHTML = s=>{ const c = classById(s.classId)||{}; const seat = seatOfStudent(s.classId, s.id); const rowIdx = list.indexOf(s) + 2; return `<tr class="click-row" data-sid="${s.id}" data-search="${esc(descOf(s))}" aria-rowindex="${rowIdx}">
     <td><div class="stu-cell"><span class="mini-ava ${avatarClass(s)}">${esc(initials(s.name))}</span><b>${esc(s.name)}</b></div></td>
     <td class="muted">${esc(s.sid||'—')}</td><td>${esc(s.gender||'—')}</td><td>${esc(c.name||'')}</td><td class="muted">${esc(mdStr(s.birthday)||'—')}</td><td>${seat?'<span class="chip">'+seat.label+'</span>':'<span class="muted">未排座</span>'}</td><td>${s.tags?'<span class="chip green">'+esc(s.tags)+'</span>':''}</td>
-    <td><button class="btn xs soft" data-profile="${s.id}">档案</button> <button class="btn xs" data-edit="${s.id}">编辑</button> <button class="btn xs danger" data-del="${s.id}">删除</button></td>
+    <td><button class="btn xs soft" data-profile="${s.id}" title="打开学生档案" aria-label="打开学生档案">›</button> <button class="btn xs" data-edit="${s.id}">编辑</button> <button class="btn xs danger" data-del="${s.id}">删除</button></td>
   </tr>`; };
   const emptyAllHTML = `<tr><td colspan="8"><div class="empty"><div class="em-ico">${icon('users')}</div><b>还没有学生</b><div class="muted small">从 Excel 批量粘贴导入，或逐个添加。</div><div class="mis-empty-btns"><button class="btn primary sm" id="st-empty-import">导入名单</button><button class="btn sm" id="st-empty-add">添加学生</button></div></div></td></tr>`;
   const emptySearchHTML = `<tr><td colspan="8"><div class="empty"><div class="em-ico">${icon('search')}</div><b>没有匹配的学生</b><div class="muted small">试试其他姓名、学号或标签。</div><div class="mis-empty-btns"><button class="btn sm" id="st-clear-search">清空筛选</button></div></div></td></tr>`;
@@ -7861,10 +8060,10 @@ Views.settings = function(view){
   const corruptRaw = getCorruptRaw();
   const corruptAt = getCorruptAt();
   const showMigrateHint = !!(seedNotice || allTodo || corruptRaw);
-  const envSince = env && env.createdAt ? new Date(env.createdAt).toLocaleString('zh-CN',{hour12:false}) : '—';
+  const isWebApp = location.protocol === 'http:' || location.protocol === 'https:';
   const lastSavedTxt = LAST_SAVE_AT ? (pad2(LAST_SAVE_AT.getHours())+':'+pad2(LAST_SAVE_AT.getMinutes())+':'+pad2(LAST_SAVE_AT.getSeconds())) : '—';
   view.innerHTML = `
-    <div class="page-head"><div><h2>数据与设置</h2><div class="page-desc">外观主题、教师信息、学期校历、班级管理、数据备份与跨设备迁移</div></div><div class="offline-badge">● 本机离线存储</div></div>
+    <div class="page-head"><div><h2>数据与设置</h2><div class="page-desc">外观主题、教师信息、学期校历、班级管理、数据备份与跨设备迁移</div></div><div class="offline-badge">● ${isWebApp ? '浏览器本地存储' : '本机离线存储'}</div></div>
     <div class="set-grid">
       <div class="card set-card set-theme-card" style="grid-column:1/-1">
         <h3><span class="h-ico">${icon('spark')}</span>外观主题</h3>
@@ -7902,11 +8101,11 @@ Views.settings = function(view){
             <div class="sd-env" title="数据不会自动跨浏览器同步：换环境时请用导出备份与导入恢复">
               <span class="sd-env-k">数据归属</span>
               <span class="sd-env-v">${esc(env.browser)} · ${esc(env.os)} · ${esc(env.where)}</span>
-              <span class="sd-env-sub">环境实例 ${esc(String(env.id).slice(0,12))} · 创建于 ${esc(envSince)} · 最近保存 ${esc(lastSavedTxt)}</span>
+              <span class="sd-env-sub">最近保存 ${esc(lastSavedTxt)}</span>
             </div>
             <div class="sd-actions">
               <button class="btn primary sd-main-btn" id="bk-export">${icon('download')} 导出备份（含完整性校验）</button>
-              <button class="btn sd-main-btn" id="bk-import">${icon('upload')} 导入备份 / 恢复</button>
+              <button class="btn sd-main-btn secondary" id="bk-import">${icon('upload')} 导入备份 / 恢复</button>
             </div>
             <div class="sd-more-export"><span class="muted small">更多导出</span><button class="btn sm" id="bk-csv-stu">${icon('users')} 学生名单 CSV</button><button class="btn sm" id="bk-csv-grade">${icon('chart')} 全部成绩 CSV</button></div>
             <div class="divider"></div>
@@ -7922,7 +8121,7 @@ Views.settings = function(view){
             <div class="sdm-steps">
               <div><b>1</b><span>在本机点「导出备份」，下载一个 <code>.json</code> 文件</span></div>
               <div><b>2</b><span>把文件存到 U 盘、网盘或微信文件传输助手</span></div>
-              <div><b>3</b><span>在新电脑打开同一个 <code>index.html</code>，点「导入备份」选择该文件</span></div>
+              <div><b>3</b><span>在新电脑打开教学工作台（同一网址或文件），点「导入备份」选择该文件</span></div>
             </div>
             <div class="sdm-note">备份文件自带校验码：文件损坏或被改动时导入会被拒绝；导入覆盖前会自动保留一份本机快照，可随时回退。</div>
           </div>
@@ -7963,7 +8162,7 @@ Views.settings = function(view){
 
       <div class="card set-card" style="grid-column:1/-1">
         <h3><span class="h-ico">${icon('spark')}</span>AI 识图与出题（可选）</h3>
-        <div class="muted small" style="margin-bottom:10px;line-height:1.75">不填写也能照常使用，工作台本身仍然单文件离线运行。配置任意 OpenAI 兼容接口后，在「教学白板」圈选题目图片并点击「AI 变式题」，即可识别并生成同知识点变式题；只有你主动点击时才会联网，API Key 只保存在本机浏览器。</div>
+        <div class="muted small" style="margin-bottom:10px;line-height:1.75">不填写也能照常使用，所有功能都在本地完成。配置任意 OpenAI 兼容接口后，在「教学白板」圈选题目图片并点击「AI 变式题」，即可识别并生成同知识点变式题；只有你主动点击时才会联网，API Key 只保存在本机浏览器。</div>
         <div class="form-grid">
           <div class="field"><label for="set-ai-url">接口地址 Base URL</label><input class="input" id="set-ai-url" value="${esc(ai.baseUrl||'')}" placeholder="如：https://api.openai.com/v1"></div>
           <div class="field"><label for="set-ai-model">模型名称（需支持图片输入）</label><input class="input" id="set-ai-model" value="${esc(ai.model||'')}" placeholder="如：gpt-4o-mini / qwen-vl-max"></div>
@@ -7975,10 +8174,10 @@ Views.settings = function(view){
       <div class="card set-card" style="grid-column:1/-1">
         <h3><span class="h-ico">${icon('flag')}</span>使用与备份提示</h3>
         <ol class="tips">
-          <li><b>单文件离线运行</b>：所有代码、样式、图标、课件模板都在这一个 <code>index.html</code> 里，不联网也能用，学校机房电脑双击即可打开。</li>
+          <li>${isWebApp ? '<b>网页版 · 无需登录</b>：所有数据保存在当前浏览器，同一网址下次打开无需重新登录或反复导入。' : '<b>单文件离线运行</b>：所有代码、样式、图标、课件模板都在这一个 <code>index.html</code> 里，不联网也能用，学校机房电脑双击即可打开。'}</li>
           <li><b>数据存在当前浏览器本地</b>：换一个浏览器、换一台电脑、或清理浏览器数据后看不到原来的记录——用「导出备份」搬到新电脑，用「导入备份」恢复即可。</li>
           <li><b>机房还原卡会清空本地数据</b>：下课前花 5 秒点一下「导出备份（含完整性校验）」，把文件存到 U 盘或网盘，下次导入即可继续。</li>
-          <li><b>固定位置打开</b>：建议把 <code>index.html</code> 一直放在同一个文件夹（如 D:\\教师工作台\\），不同浏览器/路径的数据互不相通。</li>
+          <li>${isWebApp ? '<b>固定浏览器使用</b>：数据仅保存在当前浏览器；更换浏览器、换电脑或清理浏览器数据前，请先「导出备份」。' : '<b>固定位置打开</b>：建议把 <code>index.html</code> 一直放在同一个文件夹（如 D:\\教师工作台\\），不同浏览器/路径的数据互不相通。'}</li>
           <li><b>容量提醒</b>：本地存储上限约 5 MB，当前已用 ${usedMB} MB；接近上限时请导出备份后清理旧考试或旧考勤。</li>
         </ol>
       </div>

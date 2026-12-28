@@ -60,7 +60,7 @@ html[data-theme="light"] #tw-boot .tb-bar i{background:#1f5144}
 
 /* ===== core.js ===== */
 'use strict';
-const APP_VERSION = 'v31';
+const APP_VERSION = 'v32';
 const BUILD_DATE = '2026-12-28';
 const DB_KEY = 'tw_data_v1';
 const BACKUP_KEY = 'tw_backups_v1';
@@ -3429,6 +3429,10 @@ const arr = classExams(classId, mySubject());
 if(map[classId] && arr.some(e=>e.id===map[classId])) return map[classId];
 return arr.length ? arr[0].id : null;
 }
+function parseFullScore(v){
+const n = parseNo(v);
+return n !== null && n >= 10 && n <= 300 ? n : null;
+}
 function parseNo(v){
 let s = String(v === null || v === undefined ? '' : v).trim();
 s = s.replace(/[０-９]/g, ch=>String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).replace(/[．。]/g,'.').replace(/[，,]/g,'.').replace(/分/g,'').replace(/\s+/g,'');
@@ -3475,7 +3479,7 @@ const rows = studs.map(s=>{ const v = exam.scores ? exam.scores[s.id] : undefine
 return `<div class="grade-layout">
           <div class="card" style="overflow:hidden">
             <div style="padding:10px 14px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip green">${esc(exam.subject)}</span><span class="chip">${esc(exam.type||'考试')}</span><span class="chip blue">${esc(exam.date)}</span><span class="chip amber">满分 ${full} 分 · 总分录入</span><span class="muted small" style="margin-left:auto">录入即自动保存 · 留空表示缺考</span></div>
-            <div class="grade-table-wrap"><table class="grade-table"><thead><tr><th style="text-align:left">学生</th><th style="width:140px">总分（满分 ${full}）</th><th>备注</th></tr></thead><tbody>${rows}</tbody></table></div>
+            <div class="grade-table-wrap"><table class="grade-table"><thead><tr><th style="text-align:left">学生</th><th style="width:140px">总分（满分 ${full}）</th></tr></thead><tbody>${rows}</tbody></table></div>
           </div>
           <div class="card grade-side" id="grade-side">${gradeSideHTML(exam)}</div>
         </div>`;
@@ -3552,7 +3556,7 @@ return `<div class="gs-block"><div class="muted small">${esc(exam.name)}</div><d
     <div class="gs-block"><div class="gs-kv"><span>参考人数</span><b>${st.n||0}</b></div><div class="gs-kv"><span>平均分</span><b style="color:var(--green-ink)">${st.n?st.mean.toFixed(1):'—'}</b></div><div class="gs-kv"><span>最高 / 最低</span><b>${st.n?st.max+' / '+st.min:'—'}</b></div><div class="gs-kv"><span>及格率（≥${Math.round(full*0.6)}分）</span><b>${st.n?(st.passRate*100).toFixed(1)+'%':'—'}</b></div><div class="gs-kv"><span>优秀率（≥${Math.round(full*0.8)}分）</span><b>${st.n?(st.excRate*100).toFixed(1)+'%':'—'}</b></div><div class="gs-kv"><span>低分率（<${Math.round(full*0.4)}分）</span><b>${st.n?(st.lowRate*100).toFixed(1)+'%':'—'}</b></div><div class="gs-kv"><span>标准差</span><b>${st.n?st.sd.toFixed(1):'—'}</b></div></div>
     <div class="gs-block"><div class="muted small" style="margin-bottom:6px">快捷操作</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm soft" data-go-analysis>${icon('chart')} 去试卷分析</button></div></div>
     <div class="gs-block"><div class="muted small" style="margin-bottom:6px">考试管理</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn xs" id="gs-edit">编辑考试</button><button class="btn xs" id="gs-clear">清空成绩</button><button class="btn xs danger" id="gs-del">删除考试</button></div></div>
-    <div class="gs-block"><div class="muted small">提示：修改任一题分数后总分和统计会自动更新并保存；百分制及格线 60% 、优秀线 80%。</div></div>`;
+    <div class="gs-block"><div class="muted small">提示：修改任一题分数后总分和统计会自动更新并保存；及格线按满分 60% 、优秀线按满分 80% 折算。</div></div>`;
 }
 function exportExamCSV(exam){
 const studs = classStudents(exam.classId);
@@ -4063,12 +4067,18 @@ scoreSel.onchange=renderPreview; fullInp.oninput=renderPreview;
 drop.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadFile(f); });
 drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fileInp.click(); } });
 saveBtn.onclick=async()=>{
-const sc=Number(scoreSel.value), full=Number(fullInp.value)||100, classId=classSel.value, valid=validRows();
+const sc=Number(scoreSel.value), full=parseFullScore(fullInp.value), classId=classSel.value, valid=full===null?[]:validRows();
+if(full===null){ toast('试卷满分请填写 10–300 之间的数字','warn'); fullInp.focus(); return; }
 if(!parsed||!valid.length){ toast('没有可写入的匹配成绩行','warn'); return; }
 const title=nameInp.value.trim()||baseOf(fileName), examName=examInp.value.trim()||(title+' · '+(mySubject()||'地理')), date=dateInp.value||todayStr(), mode=w.querySelector('#gsi-mode').value;
 const subj=mySubject()||'地理', cls=classById(classId)||{};
 const oldGs=(DB.gradeSheets||[]).find(g=>g.classId===classId&&g.title===title);
 const oldExam=(DB.exams||[]).find(e=>e.classId===classId&&e.subject===subj&&e.name===examName&&!(e.items&&e.items.length));
+if(oldExam && mode!=='replace'){
+const incoming=new Set(valid.map(x=>x.r.studentId));
+const over=Object.keys(oldExam.scores||{}).filter(sid=>!incoming.has(sid)&&oldExam.scores[sid]!==null&&oldExam.scores[sid]!==undefined&&Number(oldExam.scores[sid])>full).length;
+if(over){ toast('该考试已有 '+over+' 条成绩高于新满分 '+full+' 分，请改用「整场替换」或调高试卷满分','warn',3800); fullInp.focus(); return; }
+}
 const clash=!oldExam&&(DB.exams||[]).some(e=>e.classId===classId&&e.subject===subj&&e.name===examName);
 const finalName=oldExam?examName:(clash?examName+'（总分）':examName);
 let mt='将把 <b>'+parsed.rows.length+'</b> 行成绩归档到「'+esc(title)+'」；按「<b>'+esc(parsed.columns[sc]||'分数')+'</b>」列写入「'+esc(finalName)+'」<b>'+valid.length+'</b> 人（'+esc(cls.name||'')+'，满分 '+full+' 分）';
@@ -4150,8 +4160,10 @@ const structSel = w.querySelector('#ef-structure'); const box = w.querySelector(
 let customItems = [{type:'客观', score:4, kp:'知识点1'},{type:'主观', score:20, kp:'知识点2'}];
 function renderItems(){
 itemsEl.innerHTML = customItems.map((it,i)=>'<div style="display:flex;gap:6px;align-items:center" data-item="'+i+'"><span class="muted small" style="width:34px">第'+(i+1)+'题</span><select class="input" data-f="type" style="width:86px;height:30px"><option '+(it.type==='客观'?'selected':'')+'>客观</option><option '+(it.type==='主观'?'selected':'')+'>主观</option></select><input class="input" data-f="score" type="number" min="1" max="100" value="'+it.score+'" style="width:74px;height:30px" title="满分"><input class="input" data-f="kp" value="'+esc(it.kp)+'" placeholder="知识点" style="flex:1;height:30px"><button class="btn xs danger" data-del-item="'+i+'">✕</button></div>').join('');
-sumEl.textContent = '当前题组总分：' + sum(customItems.map(it=>Number(it.score)||0)) + ' 分';
-itemsEl.querySelectorAll('[data-f]').forEach(inp=>{ inp.oninput = ()=>{ const i = Number(inp.closest('[data-item]').dataset.item); const f = inp.dataset.f; customItems[i][f] = f==='score' ? Number(inp.value)||0 : inp.value; sumEl.textContent = '当前题组总分：' + sum(customItems.map(it=>Number(it.score)||0)) + ' 分'; }; });
+const customSum = ()=>sum(customItems.map(it=>Number(it.score)||0));
+sumEl.textContent = '当前题组总分：' + customSum() + ' 分';
+if(structSel.value==='custom') fullInp.value = String(customSum());
+itemsEl.querySelectorAll('[data-f]').forEach(inp=>{ inp.oninput = ()=>{ const i = Number(inp.closest('[data-item]').dataset.item); const f = inp.dataset.f; customItems[i][f] = f==='score' ? Number(inp.value)||0 : inp.value; sumEl.textContent = '当前题组总分：' + customSum() + ' 分'; if(structSel.value==='custom') fullInp.value = String(customSum()); }; });
 itemsEl.querySelectorAll('[data-del-item]').forEach(b=>b.onclick = ()=>{ customItems.splice(Number(b.dataset.delItem),1); renderItems(); });
 }
 let totalFull = '100';
@@ -4172,13 +4184,21 @@ sync();
 w.querySelector('#ef-save').onclick = ()=>{
 const name = w.querySelector('#ef-name').value.trim(); if(!name){ toast('请填写考试名称','warn'); return; }
 const cid = w.querySelector('#ef-class').value; const subj = subjectLocked() ? subject : w.querySelector('#ef-subject').value;
-const st = structSel.value; let items = null; let full = Number(fullInp.value)||100;
+const st = structSel.value; let items = null; let full = 100;
 if(st==='geo'){ items = deepClone(GEO_ITEMS); full = 100; }
 else if(st==='template'){ items = []; for(let i=1;i<=10;i++) items.push({no:i, type:'客观', score:4, kp:'客观知识点'+i}); for(let i=11;i<=12;i++) items.push({no:i, type:'主观', score:30, kp:'主观知识点'+(i-10)}); full = 100; }
 else if(st==='custom'){
 if(!customItems.length){ toast('至少添加一道题','warn'); return; }
-items = customItems.map((it,i)=>({no:i+1, type:it.type, score:Number(it.score)||1, kp:(it.kp||'未命名知识点').trim()}));
-full = sum(items.map(it=>it.score)); if(!items.every(it=>it.score>0)){ toast('每题满分必须大于 0','warn'); return; }
+const rawScores = customItems.map(it=>Number(it.score)||0);
+if(!rawScores.every(s=>s>0 && s<=100)){ toast('每题满分需在 1–100 之间','warn'); return; }
+full = sum(rawScores);
+if(full < 10 || full > 300){ toast('试卷总分需在 10–300 之间，请调整各题分值','warn'); return; }
+items = customItems.map((it,i)=>({no:i+1, type:it.type, score:rawScores[i], kp:(it.kp||'未命名知识点').trim()}));
+}
+else {
+const parsedFull = parseFullScore(fullInp.value);
+if(parsedFull === null){ toast('试卷满分请填写 10–300 之间的数字','warn'); fullInp.focus(); return; }
+full = parsedFull;
 }
 const ex = {id:uid('ex'), classId:cid, subject:subj, name, date:w.querySelector('#ef-date').value || todayStr(), type:w.querySelector('#ef-type').value, fullScore:full, items, itemScores: items ? {} : undefined, scores: items ? undefined : {}};
 DB.exams.push(ex);

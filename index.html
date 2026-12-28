@@ -60,7 +60,7 @@ html[data-theme="light"] #tw-boot .tb-bar i{background:#1f5144}
 
 /* ===== core.js ===== */
 'use strict';
-const APP_VERSION = 'v29.1';
+const APP_VERSION = 'v30';
 const BUILD_DATE = '2026-12-28';
 const DB_KEY = 'tw_data_v1';
 const BACKUP_KEY = 'tw_backups_v1';
@@ -153,7 +153,7 @@ function icon(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="curren
 let DB = null;
 function freshUI(classId){
 return { route:'home', classId: classId || null, hist:[], homeStudentView:false, homeZoom:1, navOpen:{'教学':true},
-tplSubject:'地理', tplVersion:'全部', tplEngine:'全部', tplSearch:'',
+tplSubject:'地理', tplEngine:'全部', tplSearch:'',
 stuClass:'all', attDate:null, attPeriod:null, seatStudentView:false, seatPick:null,
 talkType:'all', progSubject:null, planClass:'all', planStatus:'all',
 wbTool:'pen', wbColor:'#1f2a37', wbHighlight:'#ffe066', wbSize:3, wbTabId:null,
@@ -315,6 +315,17 @@ return DB.classes;
 function subjectLocked(){ return DB.meta.role !== 'head'; }
 function mySubject(){ return DB.meta.subject || '地理'; }
 function roleLabel(){ return DB.meta.role === 'head' ? '班主任' : '任课教师'; }
+function resetRoleUI(role){
+UI.progSubject = null; UI.attPeriod = null; UI.planClass = 'all'; UI.grdFilter = 'all'; UI.grdHwId = null;
+UI.analysisExamByClass = {};
+if(role === 'head' && DB.meta.headClassId){ const hc = classById(DB.meta.headClassId); if(hc) UI.classId = hc.id; }
+}
+function setRoleMode(role){
+role = role === 'head' ? 'head' : 'teacher';
+if(DB.meta.role === role) return;
+DB.meta.role = role; resetRoleUI(role);
+commit(role === 'head' ? '已切换到班主任视角：可管理全科与班级事务，任课模块仍保留' : '已切换到任课教师视角：只管理自己的学科，班主任功能仍保留');
+}
 function avatarClass(stu){ return stu.gender === '女' ? 'ava-f' : 'ava-m'; }
 function initials(name){ return (name||'?').slice(-1); }
 function kpOfExam(exam){ return (exam.items||[]); }
@@ -452,7 +463,7 @@ w.querySelector('#tp-save').onclick=()=>{
 const nm=nameI.value.trim(); if(!nm){ toast('请填写称呼（如：张老师）','warn'); nameI.focus(); return; }
 m.teacherName=nm; m.school=schoolI.value.trim(); m.subject=subjI.value; m.role=roleI.value;
 m.headClassId = roleI.value==='head' ? (hcI.value||null) : null;
-UI.progSubject=null; UI.attPeriod=null; UI.planClass=undefined;
+resetRoleUI(m.role);
 ctrl.close(); commit('教师信息已更新');
 };
 w.querySelector('#tp-more').onclick=()=>{ ctrl.close(); go('settings'); };
@@ -1334,10 +1345,7 @@ const zapply = (v)=>{ UI.homeZoom = Math.max(0.6, Math.min(1.35, Math.round(v*10
 if(zl) zl.onclick = ()=>zapply((UI.homeZoom||1)-0.1);
 if(zi) zi.onclick = ()=>zapply((UI.homeZoom||1)+0.1);
 if(zf) zf.onclick = ()=>zapply(1);
-$$('.role-switch button', tb).forEach(b=>b.addEventListener('click', ()=>{
-if(DB.meta.role === b.dataset.role) return;
-DB.meta.role = b.dataset.role; commit(DB.meta.role==='head' ? '已切换到班主任视角（可管理全科成绩与班级事务）' : '已切换到任课教师视角');
-}));
+$$('.role-switch button', tb).forEach(b=>b.addEventListener('click', ()=>setRoleMode(b.dataset.role)));
 }
 function homeStation(kind, title, svg){ return '<button type="button" class="room-station rs-'+kind+'" data-station="'+kind+'" title="点击打开'+title+'"><div class="rs-ico">'+svg+'</div><span>'+title+'</span></button>'; }
 function stationModal(kind, ctx){
@@ -1858,21 +1866,20 @@ const root = $('#float-root'); if(root) root.innerHTML = '';
 
 /* ===== templates-geo.js ===== */
 'use strict';
-const ALL_VERSIONS = ['人教版','湘教版','中图版','鲁教版'];
 const GEO_TEMPLATES = [
-{ id:'geo01', subject:'地理', name:'天体系统层级排序', engine:'order', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 宇宙中的地球',
+{ id:'geo01', subject:'地理', name:'天体系统层级排序', engine:'order', chapter:'必修一 · 宇宙中的地球',
 desc:'把不同级别的天体系统从大到小排好，建立宇宙空间尺度感。',
 data:{ items:['可观测宇宙','银河系','太阳系','地月系'], tip:'顺序：可观测宇宙 → 银河系 → 太阳系 → 地月系。太阳系属于银河系，地月系是最低一级的天体系统。' } },
-{ id:'geo02', subject:'地理', name:'太阳大气层与太阳活动', engine:'match', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 太阳对地球的影响',
+{ id:'geo02', subject:'地理', name:'太阳大气层与太阳活动', engine:'match', chapter:'必修一 · 太阳对地球的影响',
 desc:'把太阳大气的三个圈层与对应的太阳活动现象连起来。',
 data:{ leftTitle:'太阳大气层（由内到外）', rightTitle:'主要太阳活动', pairs:[['光球层','黑子：温度比周围低而显得暗'],['色球层','耀斑、日珥：突然增亮、剧烈喷发'],['日冕层','日冕物质抛射、太阳风：高速带电粒子流']], tip:'太阳活动强弱的主要标志是黑子和耀斑，周期约 11 年。' } },
-{ id:'geo03', subject:'地理', name:'地球公转与二分二至', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 地球的运动',
+{ id:'geo03', subject:'地理', name:'地球公转与二分二至', engine:'diagram', chapter:'必修一 · 地球的运动',
 desc:'点击公转轨道上的四个位置，理解地轴倾斜方向不变与二分二至的对应关系。',
 data:{ key:'globe', tip:'地轴北端始终指向北极星附近。太阳直射点在南北回归线之间往返移动，形成二分二至。' } },
-{ id:'geo04', subject:'地理', name:'正午太阳高度计算器', engine:'sim', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 地球的运动',
+{ id:'geo04', subject:'地理', name:'正午太阳高度计算器', engine:'sim', chapter:'必修一 · 地球的运动',
 desc:'拖动纬度、切换节气，实时演示正午太阳高度随纬度与季节的变化。',
 data:{ tool:'solar-alt', tip:'正午太阳高度 H = 90° − |当地纬度 − 太阳直射点纬度|（同半球相减，异半球相加）。' } },
-{ id:'geo05', subject:'地理', name:'昼夜长短变化判断', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 地球的运动',
+{ id:'geo05', subject:'地理', name:'昼夜长短变化判断', engine:'quiz', chapter:'必修一 · 地球的运动',
 desc:'4 道随堂选择题，检验对昼夜长短规律的理解。',
 data:{ questions:[
 {q:'北半球夏至日，下列城市中白昼最长的是', opts:['广州','武汉','北京','哈尔滨'], a:3, exp:'夏至日太阳直射北回归线，北半球纬度越高白昼越长，哈尔滨纬度最高。'},
@@ -1880,19 +1887,19 @@ data:{ questions:[
 {q:'北京（40°N）一年中白昼最短的一天大致是', opts:['春分日','夏至日','秋分日','冬至日'], a:3, exp:'冬至日太阳直射南回归线，北半球各地白昼达到一年中最短。'},
 {q:'从春分到夏至，北半球昼夜长短的变化是', opts:['昼渐长、夜渐短','昼渐短、夜渐长','昼先变长后变短','昼夜始终等长'], a:0, exp:'春分到夏至，太阳直射点由赤道向北回归线移动，北半球昼渐长、夜渐短。'}
 ], tip:'抓住“太阳直射点在哪半球，哪半球就昼长夜短”。' } },
-{ id:'geo06', subject:'地理', name:'大气受热过程图示', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 大气受热过程',
+{ id:'geo06', subject:'地理', name:'大气受热过程图示', engine:'diagram', chapter:'必修一 · 大气受热过程',
 desc:'点击三个关键环节，理解太阳辐射、地面辐射与大气逆辐射的作用。',
 data:{ key:'sun', tip:'太阳暖大地、大地暖大气、大气还大地。近地面大气的直接热源是地面辐射。' } },
-{ id:'geo07', subject:'地理', name:'大气垂直分层与气温递减率', engine:'sim', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 大气的组成和垂直分层',
+{ id:'geo07', subject:'地理', name:'大气垂直分层与气温递减率', engine:'sim', chapter:'必修一 · 大气的组成和垂直分层',
 desc:'拖动海拔滑块，观察气温随高度递减并判断所在大气圈层。',
 data:{ tool:'lapse', tip:'对流层中，海拔每升高 100 米，气温平均下降约 0.6℃；平流层气温随高度增加而升高。' } },
-{ id:'geo08', subject:'地理', name:'热力环流原理', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 大气运动',
+{ id:'geo08', subject:'地理', name:'热力环流原理', engine:'diagram', chapter:'必修一 · 大气运动',
 desc:'点击 A、C 两处及高空、近地面，梳理由冷热不均到空气水平运动的完整链条。',
 data:{ key:'thermal', tip:'地面冷热不均 → 空气垂直运动 → 同一水平面产生气压差 → 大气水平运动（风）。' } },
-{ id:'geo09', subject:'地理', name:'三圈环流与气压带风带', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 气压带和风带',
+{ id:'geo09', subject:'地理', name:'三圈环流与气压带风带', engine:'diagram', chapter:'必修一 · 气压带和风带',
 desc:'在北半球剖面图上点认七个气压带、风带，记住“高低相间、风带居中”。',
 data:{ key:'threecell', tip:'赤道到北极依次为：赤道低压带—东北信风带—副热带高压带—盛行西风带—副极地低压带—极地东风带—极地高压带。' } },
-{ id:'geo10', subject:'地理', name:'常见天气系统辨析', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 常见天气系统',
+{ id:'geo10', subject:'地理', name:'常见天气系统辨析', engine:'quiz', chapter:'必修一 · 常见天气系统',
 desc:'冷锋、暖锋、气旋过境时到底会怎样？4 道题快速分辨。',
 data:{ questions:[
 {q:'冷锋过境时，最可能出现的天气是', opts:['连续性降水、气温升高','大风、降温、雨雪天气','晴朗温暖、气压降低','炎热干燥、无风'], a:1, exp:'冷锋是冷气团主动向暖气团移动，过境时常出现大风、降温、雨雪。'},
@@ -1900,10 +1907,10 @@ data:{ questions:[
 {q:'夏秋季节影响我国东南沿海的台风属于', opts:['温带气旋','热带高压','热带气旋','冷锋'], a:2, exp:'台风是发源于热带洋面的强热带气旋，中心气压极低、四周风力很大。'},
 {q:'我国北方夏季的暴雨、冬季的寒潮多与下列哪种天气系统有关', opts:['冷锋','暖锋','准静止锋','反气旋'], a:0, exp:'冷气团势力强时快速南下，形成冷锋，带来暴雨、寒潮、沙尘暴。'}
 ], tip:'锋过境看冷暖气团谁主动；气旋中心上升多阴雨，反气旋中心下沉多晴朗。' } },
-{ id:'geo11', subject:'地理', name:'水循环环节判读', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 水循环',
+{ id:'geo11', subject:'地理', name:'水循环环节判读', engine:'diagram', chapter:'必修一 · 水循环',
 desc:'点击水循环示意图上的各个环节，串起海陆间循环的完整过程。',
 data:{ key:'water', tip:'海陆间循环：蒸发 → 水汽输送 → 降水 → 地表径流/下渗/地下径流 → 回到海洋，使陆地水资源不断更新。' } },
-{ id:'geo12', subject:'地理', name:'世界洋流分布规律', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 海水的运动',
+{ id:'geo12', subject:'地理', name:'世界洋流分布规律', engine:'quiz', chapter:'必修一 · 海水的运动',
 desc:'4 道题巩固洋流分布与寒暖流判断。',
 data:{ questions:[
 {q:'北半球中低纬度海区的大洋环流，其流动方向是', opts:['顺时针','逆时针','自东向西','自北向南'], a:0, exp:'北半球中低纬海区大洋环流呈顺时针；南半球中低纬海区呈逆时针。'},
@@ -1911,10 +1918,10 @@ data:{ questions:[
 {q:'暖流对沿岸气候的主要影响是', opts:['降温减湿','增温增湿','降温增湿','无明显影响'], a:1, exp:'暖流对沿岸气候起增温增湿作用，寒流起降温减湿作用。'},
 {q:'寒暖流交汇处往往形成', opts:['大沙漠','大渔场','大盐场','大峡谷'], a:1, exp:'寒暖流交汇扰动海水，把营养盐类带到表层，形成大渔场，如纽芬兰渔场。'}
 ], tip:'记忆口诀：中低纬“北顺南逆”，大洋东岸寒流、西岸暖流。' } },
-{ id:'geo13', subject:'地理', name:'岩石圈物质循环', engine:'diagram', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 岩石圈的物质循环',
+{ id:'geo13', subject:'地理', name:'岩石圈物质循环', engine:'diagram', chapter:'必修一 · 岩石圈的物质循环',
 desc:'点击四种地质作用，理清岩浆、岩浆岩、沉积岩、变质岩之间的转化。',
 data:{ key:'rock', tip:'岩浆冷却凝固成岩浆岩；外力作用形成沉积岩；变质作用形成变质岩；重熔再生回到岩浆。' } },
-{ id:'geo14', subject:'地理', name:'褶皱与断层判断', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 地质构造',
+{ id:'geo14', subject:'地理', name:'褶皱与断层判断', engine:'quiz', chapter:'必修一 · 地质构造',
 desc:'背斜、向斜、地堑、地垒，4 道题分清地质构造与地貌。',
 data:{ questions:[
 {q:'岩层向上拱起的地质构造是', opts:['背斜','向斜','地堑','地垒'], a:0, exp:'背斜岩层向上拱起，一般形成山岭；向斜岩层向下弯曲，一般形成谷地。'},
@@ -1922,13 +1929,13 @@ data:{ questions:[
 {q:'两条断层之间的岩块相对上升，形成', opts:['地堑','地垒','向斜','背斜'], a:1, exp:'中间岩块相对上升形成地垒，常发育成块状山（如华山、庐山）；相对下降形成地堑（如渭河平原）。'},
 {q:'修建隧道、开采石油和天然气，最适宜选择', opts:['向斜顶部','背斜部位','断层带','地堑'], a:1, exp:'背斜天然拱形、结构稳定，且油气易在背斜顶部聚集；断层带地质不稳定，不宜建隧道。'}
 ], tip:'找矿找油选背斜，找水选向斜，工程要避开断层。' } },
-{ id:'geo15', subject:'地理', name:'河流地貌类型配对', engine:'match', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 河流地貌',
+{ id:'geo15', subject:'地理', name:'河流地貌类型配对', engine:'match', chapter:'必修一 · 河流地貌',
 desc:'把河流侵蚀地貌、堆积地貌与它们的形成位置连起来。',
 data:{ leftTitle:'河流地貌', rightTitle:'主要形成部位或过程', pairs:[['V形谷','河流上游，以下蚀和溯源侵蚀为主'],['冲积扇','河流出山口，坡度骤减、泥沙堆积'],['河漫滩平原','河流中下游，洪水期泥沙堆积'],['三角洲','河流入海口，流速减慢、泥沙沉积'],['牛轭湖','平原地区曲流不断弯曲，最终裁弯取直']], tip:'上游侵蚀成谷，出山口成扇，中下游成平原，入海口成三角洲。' } },
-{ id:'geo16', subject:'地理', name:'地貌类型分类', engine:'sort', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 常见地貌类型',
+{ id:'geo16', subject:'地理', name:'地貌类型分类', engine:'sort', chapter:'必修一 · 常见地貌类型',
 desc:'把十种典型地貌拖进对应的外力作用类别里。',
 data:{ cats:['流水地貌','风力地貌','喀斯特地貌','海岸地貌'], items:[['峡谷','流水地貌'],['冲积扇','流水地貌'],['V形谷','流水地貌'],['沙丘','风力地貌'],['风蚀蘑菇','风力地貌'],['雅丹地貌','风力地貌'],['峰林','喀斯特地貌'],['溶洞','喀斯特地貌'],['石林','喀斯特地貌'],['海蚀崖','海岸地貌'],['沙滩','海岸地貌'],['沙嘴','海岸地貌']], tip:'沙丘、风蚀蘑菇是风力堆积与侵蚀；峰林、溶洞、石林是流水溶蚀；海蚀崖、沙滩、沙嘴属海岸地貌。' } },
-{ id:'geo17', subject:'地理', name:'土壤成因与观察', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 土壤',
+{ id:'geo17', subject:'地理', name:'土壤成因与观察', engine:'quiz', chapter:'必修一 · 土壤',
 desc:'4 道题掌握土壤的形成因素与观察角度。',
 data:{ questions:[
 {q:'下列不属于土壤形成因素的是', opts:['成土母质','气候','生物','地球自转速度'], a:3, exp:'成土因素包括成土母质、气候、生物、地形、时间和人类活动，与地球自转速度无关。'},
@@ -1936,10 +1943,10 @@ data:{ questions:[
 {q:'我国东北平原的黑土有机质含量高，主要原因是', opts:['气温低，有机质分解慢，积累多','降水多，淋溶作用强','开发历史悠久，施肥多','海拔高，光照强'], a:0, exp:'东北地区气温较低，微生物分解有机质速度慢，有机质逐年积累形成黑土。'},
 {q:'观察土壤剖面时，自上而下一般依次是', opts:['母质层—淀积层—淋溶层—有机层','有机层—腐殖质层—淋溶层—淀积层—母质层','淋溶层—有机层—母质层—淀积层','淀积层—淋溶层—腐殖质层—母质层'], a:1, exp:'森林土壤剖面自上而下通常为有机层、腐殖质层、淋溶层、淀积层、母质层和母岩层。'}
 ], tip:'土壤观察看颜色、质地、剖面构造；肥力高低看有机质。' } },
-{ id:'geo18', subject:'地理', name:'植被类型与气候配对', engine:'match', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 植被',
+{ id:'geo18', subject:'地理', name:'植被类型与气候配对', engine:'match', chapter:'必修一 · 植被',
 desc:'把主要植被类型与对应的气候环境连起来。',
 data:{ leftTitle:'植被类型', rightTitle:'典型气候或环境', pairs:[['热带雨林','终年高温多雨，植被常绿、垂直结构复杂'],['常绿阔叶林','亚热带季风气候，夏季高温多雨'],['落叶阔叶林','温带季风气候，四季分明，冬季落叶'],['亚寒带针叶林','冬季严寒漫长，以耐寒针叶树为主'],['温带草原','半干旱气候，以草本植物为主'],['荒漠植被','极端干旱，植被稀疏、耐旱']], tip:'植被是对当地气候最直观的“指示牌”，赤道到两极、沿海到内陆依次更替。' } },
-{ id:'geo19', subject:'地理', name:'自然灾害与防灾减灾', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 自然灾害',
+{ id:'geo19', subject:'地理', name:'自然灾害与防灾减灾', engine:'quiz', chapter:'必修一 · 自然灾害',
 desc:'地震、滑坡、泥石流、寒潮——4 道题检验防灾素养。',
 data:{ questions:[
 {q:'我国西南地区滑坡、泥石流多发的自然原因是', opts:['地形崎岖、岩体破碎、降水集中','地势平坦、河网密布','常年低温、冻土广布','风力强劲、沙源丰富'], a:0, exp:'西南地区地壳活跃、山高谷深、岩体破碎，加之夏季降水集中，易发滑坡、泥石流。'},
@@ -1947,13 +1954,13 @@ data:{ questions:[
 {q:'台风来临前，下列准备工作不恰当的是', opts:['加固门窗、收回阳台花盆','储备饮用水和应急照明','到海边观浪拍摄','远离广告牌和临时建筑'], a:2, exp:'台风期间应远离海边、危旧建筑和广告牌，到海边观浪极易被大浪卷走。'},
 {q:'我国冬半年影响范围最广的气象灾害是', opts:['寒潮','干旱','台风','暴雨'], a:0, exp:'寒潮是冬半年影响我国范围最广的灾害性天气，带来剧烈降温、大风、雨雪。'}
 ], tip:'防灾原则：预防为主，灾前准备、灾中自救互救、灾后防疫。' } },
-{ id:'geo20', subject:'地理', name:'人口自然增长率计算器', engine:'sim', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 人口',
+{ id:'geo20', subject:'地理', name:'人口自然增长率计算器', engine:'sim', chapter:'必修二 · 人口',
 desc:'拖动出生率、死亡率滑块，实时计算自然增长率并判断人口增长模式。',
 data:{ tool:'popgrowth', tip:'人口自然增长率 = 出生率 − 死亡率。传统型：高出生、低死亡、高增长；现代型：低出生、低死亡、低增长。' } },
-{ id:'geo21', subject:'地理', name:'人口迁移影响因素分类', engine:'sort', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 人口迁移',
+{ id:'geo21', subject:'地理', name:'人口迁移影响因素分类', engine:'sort', chapter:'必修二 · 人口迁移',
 desc:'把影响人口迁移的各种因素分进“推力”和“拉力”两类。',
 data:{ cats:['推力因素（迁出地）','拉力因素（迁入地）'], items:[['就业机会少','推力因素（迁出地）'],['收入水平低','推力因素（迁出地）'],['环境污染严重','推力因素（迁出地）'],['就业机会多','拉力因素（迁入地）'],['教育和医疗条件好','拉力因素（迁入地）'],['气候适宜、环境优美','拉力因素（迁入地）'],['交通便利','拉力因素（迁入地）']], tip:'推拉理论：迁出地的不利因素把人“推”走，迁入地的有利因素把人“拉”来。' } },
-{ id:'geo22', subject:'地理', name:'城镇化进程与问题', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 城镇化',
+{ id:'geo22', subject:'地理', name:'城镇化进程与问题', engine:'quiz', chapter:'必修二 · 城镇化',
 desc:'衡量城镇化的指标是什么？城镇化会带来哪些问题？',
 data:{ questions:[
 {q:'衡量一个国家或地区城镇化水平的主要指标是', opts:['城市人口总数','城镇人口占总人口的比重','城市用地规模','城市 GDP 总量'], a:1, exp:'城镇化水平通常用城镇人口占总人口的比重来衡量。'},
@@ -1961,13 +1968,13 @@ data:{ questions:[
 {q:'发达国家的城镇化特点是', opts:['起步早、水平高，出现逆城市化','起步晚、速度快','城镇化水平低','以农村人口为主'], a:0, exp:'发达国家城镇化起步早、水平高，20 世纪 70 年代后部分人口向乡村和小城镇迁移，出现逆城市化。'},
 {q:'“城市病”产生的根本原因是', opts:['城市人口减少','城市规模扩大与基础设施、环境承载能力不协调','乡村人口过多','城市绿化过多'], a:1, exp:'城市人口和产业过度集中，超过基础设施与资源环境承载能力，就会出现城市病。'}
 ], tip:'城镇化要与经济发展水平相适应，走集约、绿色、以人为本的新型城镇化道路。' } },
-{ id:'geo23', subject:'地理', name:'农业区位因素分类', engine:'sort', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 农业区位',
+{ id:'geo23', subject:'地理', name:'农业区位因素分类', engine:'sort', chapter:'必修二 · 农业区位',
 desc:'把农业区位条件分进自然因素和社会经济因素两类。',
 data:{ cats:['自然因素','社会经济因素'], items:[['光照','自然因素'],['热量','自然因素'],['地形','自然因素'],['土壤','自然因素'],['水源','自然因素'],['市场','社会经济因素'],['交通运输','社会经济因素'],['政策','社会经济因素'],['劳动力','社会经济因素'],['科技','社会经济因素']], tip:'自然因素决定农业“能不能种”，社会经济因素决定“值不值得种、怎么卖”。' } },
-{ id:'geo24', subject:'地理', name:'工业区位因素分类', engine:'sort', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 工业区位',
+{ id:'geo24', subject:'地理', name:'工业区位因素分类', engine:'sort', chapter:'必修二 · 工业区位',
 desc:'原料、动力、劳动力、市场……把工业导向类型与典型工业配对分类。',
 data:{ cats:['原料导向型','市场导向型','动力导向型','劳动力导向型'], items:[['甘蔗制糖厂','原料导向型'],['水产品加工厂','原料导向型'],['啤酒厂','市场导向型'],['家具厂','市场导向型'],['电解铝厂','动力导向型'],['普通服装厂','劳动力导向型'],['电子装配厂','劳动力导向型']], tip:'原料不便于长距离运输的工业接近原料产地；产品不便于长距离运输的接近市场；耗能大的接近能源地；需要大量廉价劳动力的接近劳动力丰富地区。' } },
-{ id:'geo25', subject:'地理', name:'服务业区位选择', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 服务业区位',
+{ id:'geo25', subject:'地理', name:'服务业区位选择', engine:'quiz', chapter:'必修二 · 服务业区位',
 desc:'商业、金融、物流选址看什么？4 道题说清楚。',
 data:{ questions:[
 {q:'影响商业性服务业区位选择的最主要因素是', opts:['市场和交通','地形和气候','政策和企业文化','矿产和能源'], a:0, exp:'商业服务业以营利为目的，市场和交通便利程度是首要因素。'},
@@ -1975,10 +1982,10 @@ data:{ questions:[
 {q:'大型仓储式超市往往选址在城市郊区主要道路交汇处，主要考虑', opts:['地价较低且交通便利','接近原料产地','劳动力廉价','气候适宜'], a:0, exp:'郊区地价较低、场地开阔，靠近主干道便于货物集散和顾客停车。'},
 {q:'近年来快递物流园多布局在高速公路出入口附近，体现的区位因素是', opts:['交通','劳动力','气候','历史文化'], a:0, exp:'物流要求快速集散，高速公路出入口交通便利是其主导区位因素。'}
 ], tip:'商业看市场，物流看交通，非商业看公平与便民。' } },
-{ id:'geo26', subject:'地理', name:'交通运输方式特点配对', engine:'match', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 交通运输布局',
+{ id:'geo26', subject:'地理', name:'交通运输方式特点配对', engine:'match', chapter:'必修二 · 交通运输布局',
 desc:'公路、铁路、水运、航空、管道，把运输方式与最突出的特点连起来。',
 data:{ leftTitle:'运输方式', rightTitle:'突出特点', pairs:[['公路运输','机动灵活，门到门，适合短途运输'],['铁路运输','运量大、成本较低，适合中长途大宗货物'],['水路运输','运量最大、运费最低，但速度慢、受自然条件限制大'],['航空运输','速度最快、运费最高，适合急需和贵重物品'],['管道运输','连续性强、损耗少，适合运输石油、天然气']], tip:'选择运输方式要综合考虑货物性质、运量、距离、时效和成本。' } },
-{ id:'geo27', subject:'地理', name:'环境问题与可持续发展', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修二 · 环境与发展',
+{ id:'geo27', subject:'地理', name:'环境问题与可持续发展', engine:'quiz', chapter:'必修二 · 环境与发展',
 desc:'全球变暖、臭氧空洞、酸雨……成因与对策一题一辨析。',
 data:{ questions:[
 {q:'全球气候变暖的主要人为原因是', opts:['大量燃烧化石燃料、毁林，使温室气体浓度升高','太阳活动增强','地球公转速度加快','火山喷发频繁'], a:0, exp:'人类大量燃烧煤、石油等化石燃料并破坏森林，使大气中 CO₂ 等温室气体浓度增加，温室效应增强。'},
@@ -1986,13 +1993,13 @@ data:{ questions:[
 {q:'下列做法符合可持续发展理念的是', opts:['围湖造田扩大耕地','退耕还林还草','过度开采地下水','焚烧秸秆还田'], a:1, exp:'退耕还林还草有利于恢复生态，体现经济、社会与生态效益的统一。'},
 {q:'“绿水青山就是金山银山”体现的发展理念是', opts:['先污染后治理','绿色发展、人与自然和谐共生','片面追求 GDP 增长','停止一切开发建设'], a:1, exp:'绿水青山就是金山银山强调保护生态环境就是保护生产力，坚持绿色发展。'}
 ], tip:'环境问题具有全球性，解决要靠国际合作与可持续发展。' } },
-{ id:'geo28', subject:'地理', name:'等高线地形图部位判读', engine:'match', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 地貌的观察',
+{ id:'geo28', subject:'地理', name:'等高线地形图部位判读', engine:'match', chapter:'必修一 · 地貌的观察',
 desc:'把山峰、山脊、山谷、鞍部、陡崖与等高线形态描述连起来。',
 data:{ leftTitle:'地形部位', rightTitle:'等高线形态', pairs:[['山峰','等高线闭合，数值中间高、四周低'],['山脊','等高线弯曲部分向低处（海拔低处）凸出'],['山谷','等高线弯曲部分向高处（海拔高处）凸出'],['鞍部','两个山峰之间相对低洼的部位'],['陡崖','多条等高线重叠在一起']], tip:'凸低为脊，凸高为谷；等高线越密集坡度越陡；陡崖处可开展攀岩，但易发生崩塌。' } },
-{ id:'geo29', subject:'地理', name:'比例尺换算器', engine:'sim', versions:ALL_VERSIONS.slice(), chapter:'地图三要素 · 比例尺',
+{ id:'geo29', subject:'地理', name:'比例尺换算器', engine:'sim', chapter:'地图三要素 · 比例尺',
 desc:'选择比例尺、输入图上距离，自动换算实地距离并比较比例尺大小。',
 data:{ tool:'scale', tip:'比例尺 = 图上距离 ÷ 实地距离。分母越大，比例尺越小，表示范围越大、内容越简略。' } },
-{ id:'geo30', subject:'地理', name:'海水性质与运动', engine:'quiz', versions:ALL_VERSIONS.slice(), chapter:'必修一 · 海水的性质与运动',
+{ id:'geo30', subject:'地理', name:'海水性质与运动', engine:'quiz', chapter:'必修一 · 海水的性质与运动',
 desc:'温度、盐度、密度，以及潮汐、波浪——4 题检验海水知识。',
 data:{ questions:[
 {q:'大洋表层海水温度随纬度的变化规律是', opts:['从赤道向两极逐渐降低','从赤道向两极逐渐升高','高低纬相同','随纬度变化不明显'], a:0, exp:'表层海水温度由低纬向高纬递减，赤道附近最高。'},
@@ -2436,15 +2443,13 @@ memory:{ name:'记忆配对', icon:'◫' }, diagram:{ name:'图示探秘', icon:
 'use strict';
 function allTemplates(){ return ALL_TEMPLATES; }
 function tplById(id){ return ALL_TEMPLATES.find(t=>t.id===id); }
-UI.tplSubject = '地理'; UI.tplVersion = '全部'; UI.tplEngine = '全部'; UI.tplSearch = '';
+UI.tplSubject = '地理'; UI.tplEngine = '全部'; UI.tplSearch = '';
 Views.templates = function(view){
 const list = ALL_TEMPLATES;
 const counts = {全部:list.length}; SUBJECTS.forEach(s=>counts[s] = list.filter(t=>t.subject===s).length);
 const subj = UI.tplSubject || '全部';
-const ver = UI.tplVersion || '全部';
 const filtered = list.filter(t=>{
 if(subj !== '全部' && t.subject !== subj) return false;
-if(ver !== '全部'){ if(!t.versions || t.versions.indexOf(ver) < 0) return false; }
 if(UI.tplEngine && UI.tplEngine !== '全部' && t.engine !== UI.tplEngine) return false;
 if(UI.tplSearch && (t.name+t.chapter+t.desc).indexOf(UI.tplSearch) < 0) return false;
 return true;
@@ -2453,20 +2458,19 @@ const geoCount = list.filter(t=>t.subject==='地理').length;
 const recent = (DB.meta.recentTemplates||[]).map(tplById).filter(Boolean).slice(0,5);
 view.innerHTML = `
     <div class="tpl-hero card">
-      <div><h2>互动课件馆</h2><p>9 个学科 · ${list.length} 个可交互课堂模板 · 地理覆盖人教版、湘教版、中图版、鲁教版，离线投屏即点即用</p></div>
-      <div class="hero-nums"><div><b>9</b><span>学科</span></div><div><b>${list.length}</b><span>互动模板</span></div><div><b>${geoCount}</b><span>地理专题</span></div><div><b>4</b><span>教材版本</span></div></div>
+      <div><h2>互动课件馆</h2><p>9 个学科 · ${list.length} 个可交互课堂模板 · 地理 30 个专题为通用互动模板（不按教材版本区分），离线投屏即点即用</p></div>
+      <div class="hero-nums"><div><b>9</b><span>学科</span></div><div><b>${list.length}</b><span>互动模板</span></div><div><b>${geoCount}</b><span>地理专题</span></div><div><b>${new Set(list.map(t=>t.engine)).size}</b><span>互动类型</span></div></div>
     </div>
     <div class="filter-card card">
       <div class="subj-tabs" style="margin-bottom:10px">
         ${['全部'].concat(SUBJECTS).map(s=>'<button class="subj-tab '+(subj===s?'on':'')+'" data-subj="'+s+'">'+(SUBMAP[s]?SUBMAP[s].s+' ':'')+s+'<em>'+counts[s]+'</em></button>').join('')}
       </div>
       <div class="toolbar" style="margin-bottom:0">
-        <select class="input" id="tpl-version" style="width:118px" aria-label="筛选教材版本"><option value="全部" ${UI.tplVersion==='全部'?'selected':''}>全部版本</option>${VERSIONS.map(v=>'<option value="'+v+'" '+(UI.tplVersion===v?'selected':'')+'>'+v+'</option>').join('')}</select>
         <select class="input" id="tpl-engine" style="width:130px" aria-label="筛选互动类型"><option value="全部">全部互动类型</option>${Object.keys(ENGINE_INFO).map(k=>'<option value="'+k+'" '+(UI.tplEngine===k?'selected':'')+'>'+ENGINE_INFO[k].name+'</option>').join('')}</select>
         <input class="input" id="tpl-search" aria-label="搜索模板名称或章节" placeholder="搜索模板名称 / 章节" value="${esc(UI.tplSearch)}" style="width:190px">
         <button class="btn sm" id="tpl-clear">清空筛选</button>
         <span class="spacer"></span>
-        <span class="muted small">共找到 <b style="color:var(--green-ink)">${filtered.length}</b> 个模板${subj==='地理' && UI.tplVersion!=='全部' ? ' · 当前版本：'+UI.tplVersion : ''}</span>
+        <span class="muted small">共找到 <b style="color:var(--green-ink)">${filtered.length}</b> 个模板</span>
       </div>
       ${recent.length ? '<div style="margin-top:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="muted small">最近使用：</span>'+recent.map(t=>'<button class="chip green" data-open="'+t.id+'" style="cursor:pointer;border:none;height:25px">'+esc(t.name)+'</button>').join('')+'</div>' : ''}
     </div>
@@ -2478,10 +2482,9 @@ view.innerHTML = `
       </div>`; }).join('') || '<div class="empty" style="grid-column:1/-1"><div class="em-ico">'+icon('search')+'</div><b>没有符合条件的模板</b>换一个筛选条件试试。</div>'}
     </div>`;
 $$('[data-subj]', view).forEach(b=>b.onclick = ()=>{ UI.tplSubject = b.dataset.subj; renderApp(); });
-$('#tpl-version', view).onchange = e=>{ UI.tplVersion = e.target.value; renderApp(); };
 $('#tpl-engine', view).onchange = e=>{ UI.tplEngine = e.target.value; renderApp(); };
 let st = null; $('#tpl-search', view).oninput = e=>{ clearTimeout(st); const v = e.target.value; st = setTimeout(()=>{ UI.tplSearch = v.trim(); renderApp(); const inp = document.getElementById('tpl-search'); if(inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }, 220); };
-$('#tpl-clear', view).onclick = ()=>{ UI.tplSubject='全部'; UI.tplVersion='全部'; UI.tplEngine='全部'; UI.tplSearch=''; renderApp(); };
+$('#tpl-clear', view).onclick = ()=>{ UI.tplSubject='全部'; UI.tplEngine='全部'; UI.tplSearch=''; renderApp(); };
 $$('[data-open]', view).forEach(el=>el.onclick = ()=>openPlayer(el.dataset.open));
 window.onViewResize = null;
 };
@@ -2497,7 +2500,7 @@ overlay.setAttribute('role','dialog'); overlay.setAttribute('aria-modal','true')
 overlay.innerHTML = `<div class="player">
     <div class="player-head">
       <div class="ph-ico" style="background:${sm.bg};color:${sm.c}">${sm.s}</div>
-      <div><h3>${esc(tpl.name)}</h3><div class="ph-sub">${esc(tpl.subject)} · ${esc(tpl.chapter)} · ${ENGINE_INFO[tpl.engine].name}${tpl.versions ? ' · 覆盖：'+tpl.versions.join(' / ') : ''}</div></div>
+      <div><h3>${esc(tpl.name)}</h3><div class="ph-sub">${esc(tpl.subject)} · ${esc(tpl.chapter)} · ${ENGINE_INFO[tpl.engine].name}</div></div>
       <div class="ph-right">
         <button class="btn sm" id="pl-full">⛶ 全屏演示</button>
         <button class="btn sm" id="pl-close">关闭 (Esc)</button>
@@ -3201,11 +3204,48 @@ ctrl.close(); commit(item ? '进度已更新' : '已添加章节');
 });
 }
 UI.planClass = 'all'; UI.planStatus = 'all';
+function planProgressKey(chapter, topic){ return String(chapter||'').trim() + '|' + String(topic||'').trim(); }
+function planCandidatesForProgress(classIds){
+const ids = Array.isArray(classIds) ? classIds : null;
+const classes = classesForSubject().filter(c=>!ids || ids.indexOf(c.id) >= 0);
+const out = [];
+classes.forEach(c=>{
+const prog = (DB.progress[c.id] || []).filter(p=>p && p.title && (!subjectLocked() || !p.subject || p.subject === mySubject()));
+const existing = DB.plans.filter(p=>p.classId === c.id);
+const linked = new Set(existing.map(p=>p.progressId).filter(Boolean));
+const keys = new Set(existing.map(p=>planProgressKey(p.chapter, p.topic)));
+prog.forEach(it=>{
+if(linked.has(it.id) || keys.has(planProgressKey(it.chapter, it.title))) return;
+out.push({c, it});
+});
+});
+return out;
+}
+function genPlansFromProgress(){
+const classes = classesForSubject();
+const scope = (UI.planClass && UI.planClass !== 'all') ? [UI.planClass] : classes.map(c=>c.id);
+const cand = planCandidatesForProgress(scope);
+if(!cand.length){ toast('教学进度里的章节都已经有对应教案了，无需重复生成','warn'); return; }
+const cids = [...new Set(cand.map(x=>x.c.id))];
+const names = classes.filter(c=>cids.indexOf(c.id) >= 0).map(c=>c.name).join('、');
+confirmDlg({title:'从教学进度生成教案', message:'将为 <b>' + esc(names) + '</b> 生成 <b>' + cand.length + '</b> 份教案（按进度逐章对应，不覆盖已有教案；已完成章节标为已完成）。生成后可逐份补充目标、重难点与反思。', okText:'生成 ' + cand.length + ' 份'}).then(ok=>{
+if(!ok) return;
+autoSnapshot('从进度生成教案前');
+const used = new Set(DB.plans.map(p=>p.id));
+cand.forEach(({c, it})=>{
+let id = uid('pl'); while(used.has(id)) id = uid('pl'); used.add(id);
+DB.plans.push({id, classId:c.id, subject:it.subject || mySubject(), progressId:it.id, date:it.date || todayStr(), period:3, topic:String(it.title||'').trim(), type:'新授课', chapter:String(it.chapter||'').trim(), status:it.status === 'done' ? 1 : 0, objectives:'', keyPoints:'', process:'', homework:'', reflection:''});
+});
+commit('已从教学进度生成 ' + cand.length + ' 份教案');
+});
+}
 const PLAN_TYPES = ['新授课','复习课','习题课','实验课','讲评课','班会'];
 const PLAN_STATUS = ['待完成','已完成','已反思'];
 Views.plans = function(view){
 const classes = classesForSubject();
 const classFilter = classes.find(x=>x.id===UI.planClass) ? UI.planClass : 'all';
+const progScope = classFilter !== 'all' ? [classFilter] : classes.map(c=>c.id);
+const progCount = planCandidatesForProgress(progScope).length;
 let list = DB.plans.filter(p=>classes.some(c=>c.id===p.classId));
 if(classFilter !== 'all') list = list.filter(p=>p.classId===classFilter);
 const statusFilter = UI.planStatus || 'all';
@@ -3219,6 +3259,7 @@ view.innerHTML = `
       <div class="toolbar" style="margin-bottom:0">
         <select class="input" id="pl-class" aria-label="筛选教案班级">${classOptions(classFilter, true, '全部班级')}</select>
         <select class="input" id="pl-status" aria-label="筛选教案状态"><option value="all" ${UI.planStatus==='all'?'selected':''}>全部状态</option>${PLAN_STATUS.map((s,i)=>'<option value="'+i+'" '+(UI.planStatus===String(i)?'selected':'')+'>'+s+'</option>').join('')}</select>
+        <button class="btn" id="pl-from-prog" title="按教学进度逐章生成教案，不覆盖已有教案；重复点击不会重复生成">${icon('trend')} 从进度生成${progCount ? '（'+progCount+'）' : ''}</button>
         <button class="btn primary" id="pl-add">${icon('plus')} 新建教案</button>
       </div>
     </div>
@@ -3237,9 +3278,11 @@ return `<div class="timeline-row tl-item ${p.status>0?'done':''} ${isToday?'toda
             ${p.reflection?'<div class="tc-desc" style="color:var(--purple)"><b>反思：</b>'+esc(p.reflection)+'</div>':''}
           </div>
         </div>`;
-}).join('') : `<div class="empty card"><div class="em-ico">${icon('book')}</div><b>还没有教案</b><div class="muted small" style="margin:4px 0 10px">把本单元的课排进时间表，课后还能补写反思</div><button class="btn primary sm" id="pl-empty-add">新建第一份教案</button></div>`}
+}).join('') : `<div class="empty card"><div class="em-ico">${icon('book')}</div><b>还没有教案</b><div class="muted small" style="margin:4px 0 10px">把本单元的课排进时间表，课后还能补写反思${progCount ? '；也可以直接从教学进度生成' : ''}</div><div class="mis-empty-btns">${progCount ? '<button class="btn primary sm" id="pl-empty-prog">从教学进度生成 '+progCount+' 份</button><button class="btn sm" id="pl-empty-add">新建第一份教案</button>' : '<button class="btn primary sm" id="pl-empty-add">新建第一份教案</button>'}</div></div>`}
     </div>`;
 const plEmpty = $('#pl-empty-add', view); if(plEmpty) plEmpty.onclick = ()=>openPlanForm(null);
+const plEmptyProg = $('#pl-empty-prog', view); if(plEmptyProg) plEmptyProg.onclick = ()=>genPlansFromProgress();
+$('#pl-from-prog', view).onclick = ()=>genPlansFromProgress();
 $('#pl-class', view).onchange = e=>{ UI.planClass = e.target.value; renderApp(); };
 $('#pl-status', view).onchange = e=>{ UI.planStatus = e.target.value; renderApp(); };
 $('#pl-add', view).onclick = ()=>openPlanForm(null);
@@ -5197,12 +5240,13 @@ view.innerHTML = `
 
       <div class="card set-card" style="grid-column:1/-1">
         <h3><span class="h-ico">${icon('spark')}</span>AI 识图与出题（可选）</h3>
-        <div class="muted small" style="margin-bottom:10px;line-height:1.75">不填写也能照常使用，所有功能都在本地完成。配置任意 OpenAI 兼容接口后，在「教学白板」圈选题目图片并点击「AI 变式题」，即可识别并生成同知识点变式题；只有你主动点击时才会联网，API Key 只保存在本机浏览器。</div>
+        <div class="muted small" style="margin-bottom:10px;line-height:1.75">不填写也能照常使用，离线功能都在本地完成。配置任意 OpenAI 兼容接口后：可在「成绩录入 → 导入成绩单」上传成绩单照片自动识别，也可在「教学白板」圈选题目图片并点击「AI 变式题」生成同知识点变式题；只有你主动点击时才会联网，API Key 只保存在本机浏览器。</div>
         <div class="form-grid">
           <div class="field"><label for="set-ai-url">接口地址 Base URL</label><input class="input" id="set-ai-url" value="${esc(ai.baseUrl||'')}" placeholder="如：https://api.openai.com/v1"></div>
           <div class="field"><label for="set-ai-model">模型名称（需支持图片输入）</label><input class="input" id="set-ai-model" value="${esc(ai.model||'')}" placeholder="如：gpt-4o-mini / qwen-vl-max"></div>
           <div class="field"><label for="set-ai-key">API Key</label><input class="input" type="password" id="set-ai-key" value="${esc(ai.apiKey||'')}" placeholder="只保存在本机浏览器"></div>
-          <div class="field" style="justify-content:flex-end"><button class="btn" id="set-ai-save">保存 AI 设置</button></div>
+          <div class="field" style="display:flex;justify-content:flex-end;align-items:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="set-ai-test" type="button">测试连接</button><button class="btn" id="set-ai-save" type="button">保存 AI 设置</button></div>
+          <div class="field full"><div class="gi-msg" id="set-ai-test-msg" role="status" aria-live="polite">可先点「测试连接」：会用当前填写的内容发送一条极短的“回复 OK”请求，核对地址、Key 与模型是否可用，不会写入任何数据。</div></div>
         </div>
       </div>
 
@@ -5225,6 +5269,7 @@ const verifyAll = $('#bk-verify-snaps', view); if(verifyAll) verifyAll.onclick =
 $('#set-save', view).onclick = ()=>{
 const nm = $('#set-name', view).value.trim();
 if(!nm){ toast('请填写教师姓名（如：张老师）','warn'); $('#set-name', view).focus(); return; }
+const oldRole = m.role;
 m.teacherName = nm;
 m.school = $('#set-school', view).value.trim();
 m.subject = $('#set-subject', view).value;
@@ -5234,8 +5279,18 @@ m.termName = $('#set-term', view).value.trim() || m.termName;
 m.termStart = $('#set-start', view).value || m.termStart;
 m.examName = $('#set-examname', view).value.trim() || '期末考试';
 m.examDate = $('#set-examdate', view).value || m.examDate;
-UI.progSubject = null; UI.attPeriod = null;
-commit('设置已保存');
+resetRoleUI(m.role);
+commit(oldRole !== m.role ? (m.role === 'head' ? '设置已保存，并切换到班主任视角' : '设置已保存，并切换到任课教师视角') : '设置已保存');
+};
+$('#set-ai-test', view).onclick = async ()=>{
+const btn = $('#set-ai-test', view), msg = $('#set-ai-test-msg', view);
+const cfg = {baseUrl: $('#set-ai-url', view).value.trim().replace(/\/+$/,''), model: $('#set-ai-model', view).value.trim(), apiKey: $('#set-ai-key', view).value.trim()};
+if(!cfg.baseUrl || !cfg.model || !cfg.apiKey){ msg.className = 'gi-msg err'; msg.textContent = '请先完整填写 Base URL、模型名称与 API Key，再点测试连接。'; return; }
+btn.disabled = true; btn.textContent = '测试中…'; msg.className = 'gi-msg'; msg.textContent = '正在连接 ' + cfg.baseUrl + ' …';
+const r = await testAIConnection(cfg);
+btn.disabled = false; btn.textContent = '测试连接';
+msg.className = 'gi-msg ' + (r.ok ? 'ok' : 'err'); msg.textContent = r.msg;
+toast(r.ok ? 'AI 连接测试通过' : 'AI 连接测试未通过，请看下方提示', r.ok ? 'ok' : 'warn', 2600);
 };
 $('#set-ai-save', view).onclick = ()=>{
 m.ai = {baseUrl: $('#set-ai-url', view).value.trim().replace(/\/+$/,''), model: $('#set-ai-model', view).value.trim(), apiKey: $('#set-ai-key', view).value.trim()};
@@ -5320,7 +5375,7 @@ title: isNew ? '新增班级' : '编辑班级',
 body:`<div class="form-grid">
       <div class="field"><label>班级名称</label><input class="input" id="cf-name" value="${esc(c.name)}" placeholder="如：高一（5）班"></div>
       <div class="field"><label>年级</label><input class="input" id="cf-grade" value="${esc(c.grade||'高一')}"></div>
-      <div class="field"><label>教材版本（教学进度/课件馆按此匹配）</label><select class="input" id="cf-book">${VERSIONS.map(v=>'<option '+(c.textbook===v?'selected':'')+'>'+v+'</option>').join('')}</select></div>
+      <div class="field"><label>教材版本（教学进度按此匹配）</label><select class="input" id="cf-book">${VERSIONS.map(v=>'<option '+(c.textbook===v?'selected':'')+'>'+v+'</option>').join('')}</select></div>
       <div class="field"><label>教室</label><input class="input" id="cf-room" value="${esc(c.room||'')}" placeholder="如：博学楼 204"></div>
       <div class="field full"><label style="display:flex;align-items:center;gap:7px;cursor:pointer"><input type="checkbox" id="cf-head" ${DB.meta.headClassId===c.id?'checked':''}> 我担任这个班的班主任（开启班主任管理）</label></div>
     </div>`,
@@ -5428,10 +5483,10 @@ all.forEach(q=>{ if(q.kp) kpMap[q.kp] = (kpMap[q.kp]||0)+1; });
 const kps = Object.entries(kpMap).sort((a,b)=>b[1]-a[1]);
 const emptyHtml = all.length ? `<div class="empty card"><div class="em-ico">${icon('layers')}</div><b>没有符合条件的题目</b><div class="muted small">换个搜索词，或清空筛选。</div><div class="mis-empty-btns"><button class="btn primary sm" id="qb-empty-clear">清空筛选</button></div></div>` : `<div class="empty card"><div class="em-ico">${icon('layers')}</div><b>题库还是空的</b><div class="muted small">新建第一题、导入题库，或去白板圈选存题。</div><div class="mis-empty-btns"><button class="btn primary sm" id="qb-empty-add">新建题目</button><button class="btn sm" id="qb-empty-import">导入题库</button><button class="btn sm" id="qb-empty-wb">去白板</button></div></div>`;
 view.innerHTML = `
-    <div class="page-head"><div><h2>题库图谱</h2><div class="page-desc">按章节与知识点管理题卡，可投屏逐题讲解；白板圈选的题目也会存到这里</div></div>
+    <div class="page-head"><div><h2>题库图谱</h2><div class="page-desc">按章节与知识点管理题卡，支持 JSON / Excel / CSV 批量导入，可投屏逐题讲解；白板圈选的题目也会存到这里</div></div>
       <div class="toolbar" style="margin-bottom:0">
         <button class="btn" id="qb-export">${icon('download')} 导出题库 JSON</button>
-        <button class="btn" id="qb-import">${icon('upload')} 导入题库</button>
+        <button class="btn" id="qb-import" title="支持 JSON / Excel(.xlsx) / CSV，表格需含表头「题干」">${icon('upload')} 导入题库</button>
         <button class="btn primary" id="qb-add">${icon('plus')} 新建题目</button>
       </div>
     </div>
@@ -5594,21 +5649,72 @@ ctrl.close(); commit(isNew ? '题目已加入题库' : '题目已更新');
 }
 });
 }
+const QB_IMP_COLS = {stem:['题干','题目','题目内容','stem'], chapter:['章节','章节名称','chapter'], kp:['知识点','考点','kp'], type:['题型','type'], diff:['难度','diff'], options:['选项','options'], answer:['答案','参考答案','answer'], analysis:['解析','答案解析','analysis'], source:['来源','source']};
+function qbNormChapter(ch){
+const s = String(ch||'').trim(); if(!s) return QB_CHAPTERS[0];
+if(QB_CHAPTERS.indexOf(s) >= 0) return s;
+return QB_CHAPTERS.find(c=>c.indexOf(s) >= 0 || s.indexOf(c) >= 0) || QB_CHAPTERS[0];
+}
+function qbNormType(t){
+const s = String(t||'').trim(); if(QB_TYPES.indexOf(s) >= 0) return s;
+if(/多选/.test(s)) return '多选'; if(/填空/.test(s)) return '填空'; if(/综合|材料|简答|论述/.test(s)) return '材料题'; return '单选';
+}
+function qbSplitOpts(raw){
+const s = Array.isArray(raw) ? raw.join('\n') : String(raw||'');
+return s.split(/\r?\n|\|/).map(x=>x.trim().replace(/^[A-HＡ-Ｈ][.．、:：\s]+/,'')).filter(Boolean);
+}
+function qbNormItem(x){
+const type = qbNormType(x.type);
+const d0 = Number(x.diff); const diff = d0 >= 1 && d0 <= 5 ? Math.round(d0) : 2;
+const opts = qbSplitOpts(x.options);
+return {chapter:qbNormChapter(x.chapter), kp:String(x.kp||'').trim(), type, diff, stem:String(x.stem||'').trim(), options:(type === '单选' || type === '多选') ? (opts.length ? opts : ['','','','']) : opts, answer:String(x.answer||'').trim(), analysis:String(x.analysis||'').trim(), source:String(x.source||'').trim() || '导入', img:x.img || '', createdAt:todayStr()};
+}
+function qbRowsToItems(rows, fileName){
+const norm = s=>String(s == null ? '' : s).replace(/\s+/g,'').toLowerCase();
+const list = rows || [];
+const hi = list.findIndex(r=>(r || []).some(c=>QB_IMP_COLS.stem.indexOf(norm(c)) >= 0));
+if(hi < 0) throw new Error('表格需要包含表头「题干」；可选列：章节、知识点、题型、难度、选项、答案、解析、来源');
+const map = {};
+(list[hi] || []).forEach((h, i)=>{ const k = norm(h); Object.keys(QB_IMP_COLS).forEach(key=>{ if(map[key] === undefined && QB_IMP_COLS[key].indexOf(k) >= 0) map[key] = i; }); });
+const out = [], bad = [];
+for(let i = hi + 1; i < list.length; i++){
+const r = list[i] || []; if(!r.some(c=>String(c == null ? '' : c).trim())) continue;
+const get = k=>map[k] !== undefined ? String(r[map[k]] == null ? '' : r[map[k]]).trim() : '';
+const stem = get('stem'); if(!stem){ bad.push(i + 1); continue; }
+const type = qbNormType(get('type'));
+const rawD = parseInt(get('diff'), 10); const diff = rawD >= 1 && rawD <= 5 ? rawD : 2;
+const opts = qbSplitOpts(get('options'));
+out.push({chapter:qbNormChapter(get('chapter')), kp:get('kp'), type, diff, stem, options:(type === '单选' || type === '多选') ? (opts.length ? opts : ['','','','']) : opts, answer:get('answer'), analysis:get('analysis'), source:get('source') || ('导入 · ' + fileName.replace(/\.[^.]+$/, '')), img:'', createdAt:todayStr()});
+}
+return {out, bad};
+}
 function qbImportDialog(){
-const inp = document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
-inp.onchange = ()=>{
+const inp = document.createElement('input'); inp.type='file'; inp.accept='.json,.xlsx,.csv,.tsv,.txt,application/json';
+inp.onchange = async ()=>{
 const f = inp.files && inp.files[0]; if(!f) return;
-const rd = new FileReader();
-rd.onload = async ()=>{
-let arr; try{ arr = JSON.parse(String(rd.result)); if(!Array.isArray(arr)) throw new Error('需要 JSON 数组'); }catch(e){ toast('导入失败：'+e.message,'err',3000); return; }
-const valid = arr.filter(x=>x && typeof x.stem === 'string' && x.stem.trim());
-if(valid.length !== arr.length) toast('已忽略 ' + (arr.length-valid.length) + ' 条缺少题干的记录','warn');
-if(!valid.length){ toast('没有可导入的题目','warn'); return; }
-if(!(await confirmDlg({title:'导入题库', message:'将导入 <b>'+valid.length+'</b> 道题目，追加到现有题库（不覆盖已有题目），确定吗？', okText:'导入'}))) return;
-valid.forEach(x=>{ DB.qbank = (DB.qbank||[]).concat([{id:uid('q'), chapter:x.chapter||QB_CHAPTERS[0], kp:x.kp||'', type:x.type||'单选', diff:Number(x.diff)||2, stem:x.stem.trim(), options:Array.isArray(x.options)?x.options:[], answer:x.answer||'', analysis:x.analysis||'', source:x.source||'导入', img:x.img||'', createdAt:todayStr()}]); });
-commit('已导入 '+valid.length+' 道题目');
-};
-rd.readAsText(f);
+try{
+let items = [], bad = 0;
+if(/\.json$/i.test(f.name)){
+let arr; try{ arr = JSON.parse(await f.text()); }catch(e){ throw new Error('JSON 格式有误'); }
+if(!Array.isArray(arr)) throw new Error('JSON 需要是题目数组');
+arr.forEach(x=>{ if(x && typeof x.stem === 'string' && x.stem.trim()) items.push(qbNormItem(x)); else bad++; });
+} else {
+const sheets = await giReadFile(f);
+const r = qbRowsToItems((sheets && sheets[0] && sheets[0].rows) || [], f.name);
+items = r.out; bad = r.bad.length;
+}
+if(!items.length) throw new Error('没有可导入的题目' + (bad ? '（' + bad + ' 行缺少题干）' : ''));
+const existing = new Set((DB.qbank || []).map(q=>String(q.stem || '').trim()));
+const fresh = [];
+items.forEach(it=>{ const k = String(it.stem || '').trim(); if(!existing.has(k)){ existing.add(k); fresh.push(it); } });
+const dup = items.length - fresh.length;
+if(!fresh.length){ toast('这些题目已经在题库里了，没有新增','warn',2800); return; }
+const skips = []; if(dup) skips.push('跳过重复 ' + dup + ' 道'); if(bad) skips.push('跳过缺少题干 ' + bad + ' 行');
+const note = skips.length ? '（已' + skips.join('、') + '）' : '';
+if(!(await confirmDlg({title:'导入题库', message:'识别到 <b>' + fresh.length + '</b> 道新题目，将追加到现有题库（不覆盖已有题目）。' + esc(note) + '确定导入吗？', okText:'导入 ' + fresh.length + ' 题'}))) return;
+DB.qbank = (DB.qbank || []).concat(fresh.map(it=>Object.assign({id:uid('q')}, it)));
+commit('已导入 ' + fresh.length + ' 道题目' + (dup ? '，跳过重复 ' + dup + ' 道' : ''));
+}catch(e){ toast('导入失败：' + String((e && e.message) || e).slice(0, 100),'err',3200); }
 };
 inp.click();
 }
@@ -7140,6 +7246,28 @@ ctrl.close(); commit('已新建笔记');
 function aiConfigured(){
 const ai = (DB.meta && DB.meta.ai) || {};
 return !!(String(ai.baseUrl||'').trim() && String(ai.model||'').trim() && String(ai.apiKey||'').trim());
+}
+async function testAIConnection(cfg){
+const ctl = new AbortController(); const timer = setTimeout(()=>ctl.abort(), 20000);
+try{
+const res = await fetch(cfg.baseUrl + '/chat/completions', {
+method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer ' + cfg.apiKey},
+body: JSON.stringify({model: cfg.model, messages:[{role:'user', content:'只回复 OK'}], max_tokens: 16, stream: false}),
+signal: ctl.signal
+});
+const txt = await res.text();
+if(!res.ok){
+let detail = txt;
+try{ const j = JSON.parse(txt); detail = (j.error && (j.error.message || j.error.code)) || j.message || txt; }catch(e){}
+return {ok:false, msg:'连接失败（HTTP ' + res.status + '）：' + String(detail || '无错误信息').replace(/\s+/g,' ').slice(0,140)};
+}
+let j; try{ j = JSON.parse(txt); }catch(e){ return {ok:false, msg:'接口返回的不是 JSON，请检查 Base URL 是否填写到 /v1 这一级'}; }
+const reply = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+if(reply === undefined || reply === null) return {ok:false, msg:'模型已响应，但没有返回 choices[0].message.content；请确认模型名称与接口兼容'};
+return {ok:true, msg:'连接成功：模型已响应“' + String(reply).trim().slice(0,24) + '”。保存后即可用于成绩单照片识别与 AI 变式题。'};
+}catch(e){
+return {ok:false, msg:(e && e.name === 'AbortError') ? '连接超时（20 秒），请检查网络、接口地址或稍后再试' : '连接失败：' + String((e && e.message) || e).slice(0,120)};
+}finally{ clearTimeout(timer); }
 }
 function aiLocalReply(q){
 const c = curClass(); const studs = classStudents(c.id);

@@ -60,7 +60,7 @@ html[data-theme="light"] #tw-boot .tb-bar i{background:#1f5144}
 
 /* ===== core.js ===== */
 'use strict';
-const APP_VERSION = 'v32';
+const APP_VERSION = 'v33';
 const BUILD_DATE = '2026-12-28';
 const DB_KEY = 'tw_data_v1';
 const BACKUP_KEY = 'tw_backups_v1';
@@ -3201,7 +3201,9 @@ footer:'<button class="btn" data-close>取消</button><button class="btn primary
 onMount:(w, ctrl)=>{
 w.querySelector('#pf-save').onclick = ()=>{
 const title = w.querySelector('#pf-title').value.trim(); if(!title){ toast('请填写课题名称','warn'); return; }
-const data = {chapter: w.querySelector('#pf-chapter').value.trim(), title, hours: clamp(Number(w.querySelector('#pf-hours').value)||1, 1, 50), status: w.querySelector('#pf-status').value, date: w.querySelector('#pf-date').value, note: w.querySelector('#pf-note').value.trim()};
+const hInp=w.querySelector('#pf-hours'),hv=parseNo(hInp.value);
+if(hv===null||hv%1||hv<1||hv>20){toast('课时需为 1–20 的整数','warn');hInp.focus();return;}
+const data = {chapter: w.querySelector('#pf-chapter').value.trim(), title, hours: hv, status: w.querySelector('#pf-status').value, date: w.querySelector('#pf-date').value, note: w.querySelector('#pf-note').value.trim()};
 if(!DB.progress[classId]) DB.progress[classId] = [];
 if(item){ Object.assign(item, data); }
 else { DB.progress[classId].push({id:uid('pg'), classId, subject, ...data}); }
@@ -3381,7 +3383,10 @@ footer:'<button class="btn" data-close>取消</button><button class="btn primary
 onMount:(w, ctrl)=>{
 w.querySelector('#hf-save').onclick = ()=>{
 const title = w.querySelector('#hf-title').value.trim(); if(!title){ toast('请填写作业标题','warn'); return; }
-const data = {title, classId: w.querySelector('#hf-class').value, type: w.querySelector('#hf-type').value, assignedAt: w.querySelector('#hf-assigned').value, dueAt: w.querySelector('#hf-due').value, desc: w.querySelector('#hf-desc').value.trim()};
+const a=w.querySelector('#hf-assigned').value,d=w.querySelector('#hf-due').value;
+if(!a||!d){toast('请填布置和截止日期','warn');return;}
+if(d<a){toast('截止不能早于布置日期','warn');return;}
+const data = {title, classId: w.querySelector('#hf-class').value, type: w.querySelector('#hf-type').value, assignedAt:a, dueAt:d, desc: w.querySelector('#hf-desc').value.trim()};
 if(hw) Object.assign(hw, data);
 else DB.homework.push({id:uid('hw'), subject: mySubject(), statuses:{}, createdAt: todayStr(), ...data});
 ctrl.close(); commit(hw ? '作业已更新' : '已布置作业');
@@ -4815,7 +4820,9 @@ footer:'<button class="btn" data-close>取消</button><button class="btn primary
 onMount:(w, ctrl)=>{
 w.querySelector('#sf-save').onclick = ()=>{
 const name = w.querySelector('#sf-name').value.trim(); if(!name){ toast('请填写姓名','warn'); return; }
-const data = {name, sid: w.querySelector('#sf-sid').value.trim(), gender: w.querySelector('#sf-gender').value, classId: w.querySelector('#sf-class').value, birthday: w.querySelector('#sf-birthday').value, tags: w.querySelector('#sf-tags').value.trim(), phone: normPhone(w.querySelector('#sf-phone').value), guardian: w.querySelector('#sf-guardian').value.trim(), note: w.querySelector('#sf-note').value.trim()};
+const sid=w.querySelector('#sf-sid').value.trim(),cid=w.querySelector('#sf-class').value;
+if(sid){const dup=DB.students.find(x=>x.id!==(stu&&stu.id)&&x.classId===cid&&String(x.sid||'').trim()===sid);if(dup){toast('学号重复：'+sid+'（'+dup.name+'）','warn',3200);w.querySelector('#sf-sid').focus();return;}}
+const data = {name, sid, gender: w.querySelector('#sf-gender').value, classId: cid, birthday: w.querySelector('#sf-birthday').value, tags: w.querySelector('#sf-tags').value.trim(), phone: normPhone(w.querySelector('#sf-phone').value), guardian: w.querySelector('#sf-guardian').value.trim(), note: w.querySelector('#sf-note').value.trim()};
 if(stu){
 const oldClass = stu.classId; Object.assign(stu, data);
 if(oldClass !== data.classId && Array.isArray(DB.seating[oldClass])) DB.seating[oldClass] = DB.seating[oldClass].map(x=>x===stu.id?null:x);
@@ -5306,7 +5313,7 @@ view.innerHTML = `
           ${classes.map(c=>{ const n = classStudents(c.id).length; return `<div class="class-row"><div class="cr-info"><div class="cr-title">${esc(c.name)} ${m.headClassId===c.id?'<span class="chip green">班主任</span>':'<span class="chip">任课</span>'}</div><div class="cr-sub">${esc(c.grade||'高一')} · ${esc(c.textbook||'人教版')} · ${n} 名学生${c.room?' · '+esc(c.room):''}</div></div><button class="btn xs" data-cls-edit="${c.id}">编辑</button><button class="btn xs danger" data-cls-del="${c.id}">删除</button></div>`; }).join('')}
         </div>
         <div style="margin-top:10px"><button class="btn sm" id="cls-add">${icon('plus')} 新增班级</button></div>
-        <div class="insight-box" style="margin-top:12px">删除班级会连同该班学生、成绩、考勤、作业、教案、谈话一起移除；操作前会自动生成一份本机快照。</div>
+        <div class="insight-box" style="margin-top:12px">删除班级会移除该班学生、成绩、考勤、作业、教案、谈话、点评、错题、白板和成绩单归档；操作前自动快照。</div>
       </div>
 
       <div class="card set-card" style="grid-column:1/-1">
@@ -5371,14 +5378,15 @@ $('#cls-add', view).onclick = ()=>openClassForm(null);
 $$('[data-cls-edit]', view).forEach(b=>b.onclick = ()=>openClassForm(classById(b.dataset.clsEdit)));
 $$('[data-cls-del]', view).forEach(b=>b.onclick = async ()=>{
 if(DB.classes.length <= 1){ toast('至少保留一个班级','warn'); return; }
-const c = classById(b.dataset.clsDel); if(!(await confirmDlg({title:'删除班级', message:'将删除 <b>'+esc(c.name)+'</b> 及其全部学生、成绩、考勤、作业、教案、谈话记录，操作不可恢复，确定吗？', okText:'删除班级', danger:true}))) return;
+const c = classById(b.dataset.clsDel); if(!(await confirmDlg({title:'删除班级', message:'删除 <b>'+esc(c.name)+'</b> 及全班学生、成绩、考勤、作业、教案、谈话、点评、错题、白板、成绩单归档，不可恢复？', okText:'删除班级', danger:true}))) return;
 autoSnapshot('删除班级前');
 const id = c.id;
 DB.classes = DB.classes.filter(x=>x.id!==id);
 DB.students = DB.students.filter(s=>s.classId!==id);
-delete DB.timetable[id]; delete DB.progress[id]; delete DB.seating[id]; delete DB.duty[id];
+delete DB.timetable[id]; delete DB.progress[id]; delete DB.seating[id]; delete DB.duty[id]; delete DB.whiteboards[id];
 DB.homework = DB.homework.filter(h=>h.classId!==id); DB.exams = DB.exams.filter(e=>e.classId!==id);
 DB.attendance = DB.attendance.filter(a=>a.classId!==id); DB.talks = DB.talks.filter(t=>t.classId!==id); DB.plans = DB.plans.filter(p=>p.classId!==id);
+['comments','mistakes','blessings','gradeSheets'].forEach(k=>DB[k]=(DB[k]||[]).filter(x=>x.classId!==id));
 if(m.headClassId === id) m.headClassId = null;
 delete UI.examIdByClass[id]; delete UI.analysisExamByClass[id]; delete UI.planClass; UI.stuClass='all';
 UI.classId = DB.classes[0].id;
@@ -5797,7 +5805,7 @@ const d = paperDraft();
 const all = DB.qbank || [];
 const chosen = new Set(d.items.map(it=>it.qid));
 const total = paperTotal(d);
-const target = Number(d.target)||100;
+const target = parseFullScore(d.target) || 100;
 const diff = target - total;
 const qs = qbFiltered();
 const noBank = all.length === 0;
@@ -5847,7 +5855,9 @@ const bindHead = ()=>{
 $('#pg-title', view).onchange = e=>{ d.title = e.target.value.trim(); saveDB(); };
 $('#pg-date', view).onchange = e=>{ d.date = e.target.value; saveDB(); };
 $('#pg-dur', view).onchange = e=>{ d.duration = e.target.value.trim(); saveDB(); };
-$('#pg-target', view).onchange = e=>{ d.target = Number(e.target.value)||100; saveDB(); renderApp(); };
+$('#pg-target', view).onchange = e=>{
+const t=parseFullScore(e.target.value);if(t===null){toast('目标总分需为 10–300 的数字','warn');e.target.value=parseFullScore(d.target)||100;e.target.focus();return;}d.target=t;saveDB();renderApp();
+};
 };
 bindHead();
 $$('[data-pg-new-q]', view).forEach(b=>b.onclick = ()=>qbForm(null));
